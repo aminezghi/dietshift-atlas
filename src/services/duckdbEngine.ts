@@ -42,6 +42,11 @@ const VIEW_DEFINITIONS: Array<[string, string]> = [
   ['global_healthy_diet_affordability', 'global_healthy_diet_affordability.parquet'],
   ['gi_statutory_products', 'parquet_statutory/gi_statutory_products.parquet'],
   ['gi_municipality_index', 'parquet_statutory/gi_municipality_index.parquet'],
+  ['national_food_consumption_kg', 'parquet_national/national_food_consumption_kg.parquet'],
+  ['istat_italy_diet_quality', 'parquet_national/istat_italy_diet_quality.parquet'],
+  ['mapa_spain_subnational_food', 'parquet_national/mapa_spain_subnational_food.parquet'],
+  ['europe_organic_food_waste', 'parquet_national/europe_organic_food_waste.parquet'],
+  ['national_portals_catalog', 'parquet_national/national_portals_catalog.parquet'],
 ];
 
 const registeredViews = new Set<string>();

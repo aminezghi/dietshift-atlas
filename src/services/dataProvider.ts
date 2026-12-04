@@ -237,3 +237,9 @@ export async function fetchGiStatutoryZones<T = unknown>(
 ): Promise<T> {
   return fetchCachedJson<T>('data/gi_statutory_zones.json', options);
 }
+
+export async function fetchNationalPortalsAtlas<T = unknown>(
+  options?: { forceRetry?: boolean }
+): Promise<T> {
+  return fetchCachedJson<T>('data/national_portals_atlas.json', options);
+}

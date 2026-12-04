@@ -1,13 +1,13 @@
 {
   "release_version": "1.0.0",
   "schema_version": "1.0.0",
-  "generated_at_utc": "2026-11-18T11:02:21.697231+00:00",
+  "generated_at_utc": "2026-12-04T10:34:42.179637+00:00",
   "summary": {
-    "track_a_open_data_files": 36,
-    "track_a_parquet_tables": 15,
-    "software_and_docs_files": 156,
+    "track_a_open_data_files": 42,
+    "track_a_parquet_tables": 20,
+    "software_and_docs_files": 159,
     "track_b_excluded_files": 14,
-    "track_a_total_bytes": 13212210
+    "track_a_total_bytes": 14040226
   },
   "track_a_data_assets": {
     "public/data/parquet/agribalyse_31.parquet": {
@@ -130,6 +130,46 @@
       "source": "EU eAmbrosia + INAO/US-ODR + ISTAT 2026 + MAPA Register 06 + INE 2026",
       "governance_status": "VERIFIED \u2014 ATTRIBUTION REQUIRED"
     },
+    "public/data/parquet_national/europe_organic_food_waste.parquet": {
+      "sha256": "6a30dcd23231f51fb841829aa90620c963745027587f5ac4a1b589357de398d4",
+      "size_bytes": 9139,
+      "dataset_version": "1.0.0-scrapling",
+      "license": "Open Government / CC-BY 4.0 / OGL v3.0 / Etalab 2.0 / dl-de-by-2-0",
+      "source": "MAPA Spain, ISTAT Italy, BMEL Germany, Jordbruksverket SE, DEFRA UK, ANSES FR, CBS NL, Eurostat",
+      "governance_status": "VERIFIED \u2014 ATTRIBUTION REQUIRED"
+    },
+    "public/data/parquet_national/istat_italy_diet_quality.parquet": {
+      "sha256": "231d4ae65e2df012fdb8c8fb65be136678d7dd215e95aa2cf6eed54d8bdcfb81",
+      "size_bytes": 9144,
+      "dataset_version": "1.0.0-scrapling",
+      "license": "Open Government / CC-BY 4.0 / OGL v3.0 / Etalab 2.0 / dl-de-by-2-0",
+      "source": "MAPA Spain, ISTAT Italy, BMEL Germany, Jordbruksverket SE, DEFRA UK, ANSES FR, CBS NL, Eurostat",
+      "governance_status": "VERIFIED \u2014 ATTRIBUTION REQUIRED"
+    },
+    "public/data/parquet_national/mapa_spain_subnational_food.parquet": {
+      "sha256": "8504a87f578709f2c1356e8246936f4930157a143c5e0e3878bdd2c5a4912e35",
+      "size_bytes": 12259,
+      "dataset_version": "1.0.0-scrapling",
+      "license": "Open Government / CC-BY 4.0 / OGL v3.0 / Etalab 2.0 / dl-de-by-2-0",
+      "source": "MAPA Spain, ISTAT Italy, BMEL Germany, Jordbruksverket SE, DEFRA UK, ANSES FR, CBS NL, Eurostat",
+      "governance_status": "VERIFIED \u2014 ATTRIBUTION REQUIRED"
+    },
+    "public/data/parquet_national/national_food_consumption_kg.parquet": {
+      "sha256": "e138a0afcbd3586d7b6f5e536a99ed7346b1869e272b3081e6e6089c55141672",
+      "size_bytes": 9320,
+      "dataset_version": "1.0.0-scrapling",
+      "license": "Open Government / CC-BY 4.0 / OGL v3.0 / Etalab 2.0 / dl-de-by-2-0",
+      "source": "MAPA Spain, ISTAT Italy, BMEL Germany, Jordbruksverket SE, DEFRA UK, ANSES FR, CBS NL, Eurostat",
+      "governance_status": "VERIFIED \u2014 ATTRIBUTION REQUIRED"
+    },
+    "public/data/parquet_national/national_portals_catalog.parquet": {
+      "sha256": "71d11f41032e758beb998f2ea591a6a1ac1599181cfc172d1dffa79fdfecf3a6",
+      "size_bytes": 8721,
+      "dataset_version": "1.0.0-scrapling",
+      "license": "Open Government / CC-BY 4.0 / OGL v3.0 / Etalab 2.0 / dl-de-by-2-0",
+      "source": "MAPA Spain, ISTAT Italy, BMEL Germany, Jordbruksverket SE, DEFRA UK, ANSES FR, CBS NL, Eurostat",
+      "governance_status": "VERIFIED \u2014 ATTRIBUTION REQUIRED"
+    },
     "public/data/agribalyse_full.json": {
       "sha256": "f2707d32f8055c49268a307551ec7f058dc3bfb33be81bdf30ecec6226df9cac",
       "size_bytes": 1179631,
@@ -224,6 +264,14 @@
       "dataset_version": "3.1.1 / 2026-11-16",
       "license": "Etalab 2.0 / ODbL 1.0 / CC0 / CC-BY 4.0",
       "source": "ADEME Agribalyse, Open Food Facts, OpenAlex, Eurostat HICP, EFSA ref",
+      "governance_status": "VERIFIED \u2014 ATTRIBUTION REQUIRED"
+    },
+    "public/data/national_portals_atlas.json": {
+      "sha256": "b2054e92038c1f1336b7e6f7810648aa21038d2f078b8a50b0679adfe9fd1144",
+      "size_bytes": 779433,
+      "dataset_version": "1.0.0-scrapling",
+      "license": "Open Government / CC-BY 4.0 / OGL v3.0 / Etalab 2.0 / dl-de-by-2-0",
+      "source": "MAPA Spain, ISTAT Italy, BMEL Germany, Jordbruksverket SE, DEFRA UK, ANSES INCA3 FR, CBS NL, Eurostat",
       "governance_status": "VERIFIED \u2014 ATTRIBUTION REQUIRED"
     },
     "public/data/nsi_rows_only.json": {
@@ -649,8 +697,8 @@
       "classification": "Software Source & Docs"
     },
     "src/components/DuckDBParquetWorkbench.tsx": {
-      "sha256": "f50b759db6ee18f7e273eb3af8d72e13f315ed163557be693806ff9d6b4568fe",
-      "size_bytes": 24581,
+      "sha256": "c332f04a9f71c4cb32ede9776ec16a9397f45110a3efab08d409d06d09d60f83",
+      "size_bytes": 25760,
       "license": "MIT",
       "classification": "Software Source & Docs"
     },
@@ -690,9 +738,15 @@
       "license": "MIT",
       "classification": "Software Source & Docs"
     },
+    "src/components/NationalPortalsObservatory.tsx": {
+      "sha256": "3429256fe7d7e51f9c6bf57917435cfc5c8a7970c54a21275b67606b1ed181c7",
+      "size_bytes": 40569,
+      "license": "MIT",
+      "classification": "Software Source & Docs"
+    },
     "src/components/NSIMLObservatory.tsx": {
-      "sha256": "32cbadaf21b2e929753c00da4afdc0aa42823f4ef874a500215f2cf6ccfbe3bb",
-      "size_bytes": 81938,
+      "sha256": "0fc7205ab5fc4b0c0d95588cd0a03c2adb4a9fbaaeaf2a409149e263e1405ed6",
+      "size_bytes": 82359,
       "license": "MIT",
       "classification": "Software Source & Docs"
     },
@@ -751,14 +805,14 @@
       "classification": "Software Source & Docs"
     },
     "src/services/dataProvider.ts": {
-      "sha256": "efaa3e2f8d77e2208a73584a2c67547fd44f5383065a586f9d96c5a6369e9ecd",
-      "size_bytes": 8231,
+      "sha256": "8de23f8a1cd49dc63b3768d323ff8b4e5e8a007246a29e2fe3058ac4067cdd02",
+      "size_bytes": 8423,
       "license": "MIT",
       "classification": "Software Source & Docs"
     },
     "src/services/duckdbEngine.ts": {
-      "sha256": "b5ae82fc1335e9cd145cd99921f6515b79cd0970f422838f690f7c5c943bf33d",
-      "size_bytes": 4519,
+      "sha256": "84f4f037b5e424f1282c2a7dd9d128f278843c4636422ae83f07b44d12aa7e15",
+      "size_bytes": 4960,
       "license": "MIT",
       "classification": "Software Source & Docs"
     },
@@ -906,6 +960,12 @@
       "license": "MIT",
       "classification": "Software Source & Docs"
     },
+    "scripts/build_national_portals_lakehouse.py": {
+      "sha256": "19ba4c76912faf9ef2b0ea4f7713dac2f5126d358560a70920e4786840339f5f",
+      "size_bytes": 63924,
+      "license": "MIT",
+      "classification": "Software Source & Docs"
+    },
     "scripts/build_nsi_and_ml_parquet.py": {
       "sha256": "6be8cf9507d2b189efa944105ec2e71bbfbea721b489167fea5ae62ddad6d451",
       "size_bytes": 52952,
@@ -925,8 +985,8 @@
       "classification": "Software Source & Docs"
     },
     "scripts/build_release_manifest.py": {
-      "sha256": "6daaaaeef360d3539284acb72c738fc0ad695666e20682da64f9d5223f916a61",
-      "size_bytes": 24724,
+      "sha256": "e1d37338035098dc21592bb233408ccf8375f2c1e60be53d84c902e96d710b52",
+      "size_bytes": 26060,
       "license": "MIT",
       "classification": "Software Source & Docs"
     },
@@ -1002,6 +1062,12 @@
       "license": "MIT",
       "classification": "Software Source & Docs"
     },
+    "scripts/scrape_national_portals_scrapling.py": {
+      "sha256": "bd74202f049d5f4d6ec5c4578d8256b8d851fe03725c0b534f31b0df595bb0c8",
+      "size_bytes": 21551,
+      "license": "MIT",
+      "classification": "Software Source & Docs"
+    },
     "scripts/scraple_italian_retail_claims.py": {
       "sha256": "33cff972532776a598fc6736d6d104f2af95aea890c548dd89d9d1be91f8af1f",
       "size_bytes": 6993,
@@ -1021,8 +1087,8 @@
       "classification": "Software Source & Docs"
     },
     "tests/test_empirical_pipeline.py": {
-      "sha256": "9d989e06b48929566b547e9b56393f912e74cd7debfc2773a5d0fe577624e243",
-      "size_bytes": 18607,
+      "sha256": "7142e727ca77529b8f2d3ca300a64806952e1d4d2ee4cef64a78267984b2136b",
+      "size_bytes": 20168,
       "license": "MIT",
       "classification": "Software Source & Docs"
     },

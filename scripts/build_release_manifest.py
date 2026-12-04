@@ -118,6 +118,7 @@ TRACK_A_JSON_META: dict[str, tuple[str, str, str, str]] = {
     "gi_statutory_zones.json": ("1.0.0-statutory", "EU eAmbrosia + INAO/US-ODR + ISTAT 2026 + MAPA Register 06 + INE 2026", "EU Open Data / Etalab 2.0 / ISTAT CC-BY 4.0", "Credit EU eAmbrosia, INAO, ISTAT, MAPA & INE statutory registers"),
     "global_benchmarks.json": ("2018 / 2017-2024", "Poore & Nemecek (2018) + World Bank & FAO CoHD via OWID", "CC-BY 4.0", "Cite Poore & Nemecek (2018), World Bank/FAO, and Our World in Data"),
     "live_research_bundle.json": ("3.1.1 / 2026-11-16", "ADEME Agribalyse, Open Food Facts, OpenAlex, Eurostat HICP, EFSA ref", "Etalab 2.0 / ODbL 1.0 / CC0 / CC-BY 4.0", "Preserve Open Food Facts ODbL 1.0, ADEME Etalab 2.0, Eurostat CC-BY 4.0"),
+    "national_portals_atlas.json": ("1.0.0-scrapling", "MAPA Spain, ISTAT Italy, BMEL Germany, Jordbruksverket SE, DEFRA UK, ANSES INCA3 FR, CBS NL, Eurostat", "Open Government / CC-BY 4.0 / OGL v3.0 / Etalab 2.0 / dl-de-by-2-0", "Credit MAPA, ISTAT, BMEL, SJV, DEFRA, ANSES, CBS, and Eurostat"),
     "nsi_rows_only.json": ("3.2-svd", "INE Spain, Eurostat HBS/EHIS/HICP + Modeled NUTS-2 SVD", "CC-BY 4.0", "Credit INE Spain & Eurostat; disclose NUTS-2 SVD modeling"),
     "nsi_subnational_quintiles.json": ("3.2-svd", "INE Spain, Eurostat HBS/EHIS/HICP + Modeled NUTS-2 SVD & K-means", "CC-BY 4.0", "Credit INE Spain & Eurostat; disclose NUTS-2 SVD modeling"),
     "off_expanded_rows.json": ("2026-11-16", "Open Food Facts Search-a-licious API", "ODbL 1.0 / CC-BY-SA", "Credit Open Food Facts contributors (ODbL 1.0 share-alike)"),
@@ -294,6 +295,24 @@ def collect_data_tracks() -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
                 "source": "EU eAmbrosia + INAO/US-ODR + ISTAT 2026 + MAPA Register 06 + INE 2026",
                 "license": "EU Open Data / Etalab 2.0 / ISTAT CC-BY 4.0",
                 "attribution": "Credit EU eAmbrosia, INAO, ISTAT, MAPA & INE statutory registers",
+                "track": "Track A",
+                "governance_status": "VERIFIED — ATTRIBUTION REQUIRED",
+            })
+
+    # 1c. Scraped official national food & statistics portals under parquet_national/
+    national_pq_dir = DATA_DIR / "parquet_national"
+    if national_pq_dir.exists():
+        for nq_path in sorted(national_pq_dir.glob("*.parquet")):
+            rel_str = str(nq_path.relative_to(ROOT)).replace("\\", "/")
+            track_a.append({
+                "relative_path": rel_str,
+                "distribution_path": rel_str,
+                "size_bytes": nq_path.stat().st_size,
+                "sha256": sha256_file(nq_path),
+                "dataset_version": "1.0.0-scrapling",
+                "source": "MAPA Spain, ISTAT Italy, BMEL Germany, Jordbruksverket SE, DEFRA UK, ANSES FR, CBS NL, Eurostat",
+                "license": "Open Government / CC-BY 4.0 / OGL v3.0 / Etalab 2.0 / dl-de-by-2-0",
+                "attribution": "Credit MAPA, ISTAT, BMEL, Jordbruksverket, DEFRA, ANSES, CBS, and Eurostat",
                 "track": "Track A",
                 "governance_status": "VERIFIED — ATTRIBUTION REQUIRED",
             })

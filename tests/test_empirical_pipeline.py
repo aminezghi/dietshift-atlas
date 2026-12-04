@@ -379,3 +379,40 @@ def test_gi_statutory_zones_and_municipality_parquet_invariants():
         assert gi_recs["QG-PDO-0003"]["country_code"] == "ES"
 
 
+def test_national_portals_scrapling_parquet_invariants():
+    atlas_path = DATA_DIR / "national_portals_atlas.json"
+    nat_pq_dir = DATA_DIR / "parquet_national"
+
+    assert atlas_path.exists(), "national_portals_atlas.json is missing"
+    expected_tables = [
+        "national_food_consumption_kg.parquet",
+        "istat_italy_diet_quality.parquet",
+        "mapa_spain_subnational_food.parquet",
+        "europe_organic_food_waste.parquet",
+        "national_portals_catalog.parquet",
+    ]
+    for fn in expected_tables:
+        assert (nat_pq_dir / fn).exists(), f"{fn} is missing"
+
+    atlas = json.loads(atlas_path.read_text(encoding="utf-8"))
+    meta = atlas["metadata"]
+    assert meta["http_200_assets"] == 32
+    assert meta["total_parquet_rows"] >= 5000
+    assert set(meta["countries_covered"]) >= {"DE", "ES", "EU27", "FR", "GBR", "IT", "NL", "SE"}
+
+    for stem_key, count in meta["tables"].items():
+        pq_rows = pq.ParquetFile(nat_pq_dir / f"{stem_key}.parquet").metadata.num_rows
+        assert pq_rows == count, f"Row count drift for {stem_key}: json={count} != parquet={pq_rows}"
+
+    cons_countries = {r["country_code"] for r in atlas["cross_country_latest"]}
+    assert cons_countries >= {"ES", "DE", "SE", "GBR", "FR"}
+    assert len(atlas["mapa_spain_ccaa"]) >= 300
+    coicop_cp01 = [
+        r for r in atlas["istat_italy_fv_bmi_coicop"]
+        if r["domain"] == "coicop_expenditure" and r["indicator_label"].startswith("CP01 ")
+    ]
+    assert len(coicop_cp01) >= 6
+    assert all(r["value"] > 100000 for r in coicop_cp01)
+
+
+

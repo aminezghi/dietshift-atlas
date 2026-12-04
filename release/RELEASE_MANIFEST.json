@@ -3,18 +3,18 @@
   "release_candidate_version": "1.0.0",
   "analytical_baseline_tag": "v5.2.0-phase5c",
   "documentation_baseline_tag": "v6.0.0-phase6a",
-  "git_head_short": "173ff96",
-  "generated_at_utc": "2026-11-18T11:02:21.597242+00:00",
+  "git_head_short": "c54d546",
+  "generated_at_utc": "2026-12-04T10:35:58.347107+00:00",
   "regeneration_command": "python scripts/build_release_manifest.py",
   "staging_command": "python scripts/build_release_manifest.py --stage-track-a",
   "summary_counts": {
-    "software_source_and_docs_files": 156,
-    "track_a_open_data_files": 36,
-    "track_a_parquet_tables": 15,
+    "software_source_and_docs_files": 159,
+    "track_a_open_data_files": 42,
+    "track_a_parquet_tables": 20,
     "track_b_excluded_data_files": 14,
     "track_b_excluded_parquet_tables": 6,
     "excluded_unapproved_manuscript_files": 23,
-    "track_a_total_bytes": 13212210,
+    "track_a_total_bytes": 14040226,
     "track_b_excluded_total_bytes": 13773342
   },
   "software_source_and_docs": [
@@ -600,8 +600,8 @@
     },
     {
       "relative_path": "src/components/DuckDBParquetWorkbench.tsx",
-      "size_bytes": 24581,
-      "sha256": "f50b759db6ee18f7e273eb3af8d72e13f315ed163557be693806ff9d6b4568fe",
+      "size_bytes": 25760,
+      "sha256": "c332f04a9f71c4cb32ede9776ec16a9397f45110a3efab08d409d06d09d60f83",
       "version": "1.0.0",
       "source": "DietShift Atlas repository",
       "license": "MIT",
@@ -669,9 +669,19 @@
       "classification": "Software Source & Docs"
     },
     {
+      "relative_path": "src/components/NationalPortalsObservatory.tsx",
+      "size_bytes": 40569,
+      "sha256": "3429256fe7d7e51f9c6bf57917435cfc5c8a7970c54a21275b67606b1ed181c7",
+      "version": "1.0.0",
+      "source": "DietShift Atlas repository",
+      "license": "MIT",
+      "attribution": "Amine Zouaghi (DietShift Atlas Contributors)",
+      "classification": "Software Source & Docs"
+    },
+    {
       "relative_path": "src/components/NSIMLObservatory.tsx",
-      "size_bytes": 81938,
-      "sha256": "32cbadaf21b2e929753c00da4afdc0aa42823f4ef874a500215f2cf6ccfbe3bb",
+      "size_bytes": 82359,
+      "sha256": "0fc7205ab5fc4b0c0d95588cd0a03c2adb4a9fbaaeaf2a409149e263e1405ed6",
       "version": "1.0.0",
       "source": "DietShift Atlas repository",
       "license": "MIT",
@@ -770,8 +780,8 @@
     },
     {
       "relative_path": "src/services/dataProvider.ts",
-      "size_bytes": 8231,
-      "sha256": "efaa3e2f8d77e2208a73584a2c67547fd44f5383065a586f9d96c5a6369e9ecd",
+      "size_bytes": 8423,
+      "sha256": "8de23f8a1cd49dc63b3768d323ff8b4e5e8a007246a29e2fe3058ac4067cdd02",
       "version": "1.0.0",
       "source": "DietShift Atlas repository",
       "license": "MIT",
@@ -780,8 +790,8 @@
     },
     {
       "relative_path": "src/services/duckdbEngine.ts",
-      "size_bytes": 4519,
-      "sha256": "b5ae82fc1335e9cd145cd99921f6515b79cd0970f422838f690f7c5c943bf33d",
+      "size_bytes": 4960,
+      "sha256": "84f4f037b5e424f1282c2a7dd9d128f278843c4636422ae83f07b44d12aa7e15",
       "version": "1.0.0",
       "source": "DietShift Atlas repository",
       "license": "MIT",
@@ -1030,6 +1040,16 @@
       "classification": "Software Source & Docs"
     },
     {
+      "relative_path": "scripts/build_national_portals_lakehouse.py",
+      "size_bytes": 63924,
+      "sha256": "19ba4c76912faf9ef2b0ea4f7713dac2f5126d358560a70920e4786840339f5f",
+      "version": "1.0.0",
+      "source": "DietShift Atlas repository",
+      "license": "MIT",
+      "attribution": "Amine Zouaghi (DietShift Atlas Contributors)",
+      "classification": "Software Source & Docs"
+    },
+    {
       "relative_path": "scripts/build_nsi_and_ml_parquet.py",
       "size_bytes": 52952,
       "sha256": "6be8cf9507d2b189efa944105ec2e71bbfbea721b489167fea5ae62ddad6d451",
@@ -1061,8 +1081,8 @@
     },
     {
       "relative_path": "scripts/build_release_manifest.py",
-      "size_bytes": 24724,
-      "sha256": "6daaaaeef360d3539284acb72c738fc0ad695666e20682da64f9d5223f916a61",
+      "size_bytes": 26060,
+      "sha256": "e1d37338035098dc21592bb233408ccf8375f2c1e60be53d84c902e96d710b52",
       "version": "1.0.0",
       "source": "DietShift Atlas repository",
       "license": "MIT",
@@ -1190,6 +1210,16 @@
       "classification": "Software Source & Docs"
     },
     {
+      "relative_path": "scripts/scrape_national_portals_scrapling.py",
+      "size_bytes": 21551,
+      "sha256": "bd74202f049d5f4d6ec5c4578d8256b8d851fe03725c0b534f31b0df595bb0c8",
+      "version": "1.0.0",
+      "source": "DietShift Atlas repository",
+      "license": "MIT",
+      "attribution": "Amine Zouaghi (DietShift Atlas Contributors)",
+      "classification": "Software Source & Docs"
+    },
+    {
       "relative_path": "scripts/scraple_italian_retail_claims.py",
       "size_bytes": 6993,
       "sha256": "33cff972532776a598fc6736d6d104f2af95aea890c548dd89d9d1be91f8af1f",
@@ -1221,8 +1251,8 @@
     },
     {
       "relative_path": "tests/test_empirical_pipeline.py",
-      "size_bytes": 18607,
-      "sha256": "9d989e06b48929566b547e9b56393f912e74cd7debfc2773a5d0fe577624e243",
+      "size_bytes": 20168,
+      "sha256": "7142e727ca77529b8f2d3ca300a64806952e1d4d2ee4cef64a78267984b2136b",
       "version": "1.0.0",
       "source": "DietShift Atlas repository",
       "license": "MIT",
@@ -1762,6 +1792,66 @@
       "governance_status": "VERIFIED \u2014 ATTRIBUTION REQUIRED"
     },
     {
+      "relative_path": "public/data/parquet_national/europe_organic_food_waste.parquet",
+      "distribution_path": "public/data/parquet_national/europe_organic_food_waste.parquet",
+      "size_bytes": 9139,
+      "sha256": "6a30dcd23231f51fb841829aa90620c963745027587f5ac4a1b589357de398d4",
+      "dataset_version": "1.0.0-scrapling",
+      "source": "MAPA Spain, ISTAT Italy, BMEL Germany, Jordbruksverket SE, DEFRA UK, ANSES FR, CBS NL, Eurostat",
+      "license": "Open Government / CC-BY 4.0 / OGL v3.0 / Etalab 2.0 / dl-de-by-2-0",
+      "attribution": "Credit MAPA, ISTAT, BMEL, Jordbruksverket, DEFRA, ANSES, CBS, and Eurostat",
+      "track": "Track A",
+      "governance_status": "VERIFIED \u2014 ATTRIBUTION REQUIRED"
+    },
+    {
+      "relative_path": "public/data/parquet_national/istat_italy_diet_quality.parquet",
+      "distribution_path": "public/data/parquet_national/istat_italy_diet_quality.parquet",
+      "size_bytes": 9144,
+      "sha256": "231d4ae65e2df012fdb8c8fb65be136678d7dd215e95aa2cf6eed54d8bdcfb81",
+      "dataset_version": "1.0.0-scrapling",
+      "source": "MAPA Spain, ISTAT Italy, BMEL Germany, Jordbruksverket SE, DEFRA UK, ANSES FR, CBS NL, Eurostat",
+      "license": "Open Government / CC-BY 4.0 / OGL v3.0 / Etalab 2.0 / dl-de-by-2-0",
+      "attribution": "Credit MAPA, ISTAT, BMEL, Jordbruksverket, DEFRA, ANSES, CBS, and Eurostat",
+      "track": "Track A",
+      "governance_status": "VERIFIED \u2014 ATTRIBUTION REQUIRED"
+    },
+    {
+      "relative_path": "public/data/parquet_national/mapa_spain_subnational_food.parquet",
+      "distribution_path": "public/data/parquet_national/mapa_spain_subnational_food.parquet",
+      "size_bytes": 12259,
+      "sha256": "8504a87f578709f2c1356e8246936f4930157a143c5e0e3878bdd2c5a4912e35",
+      "dataset_version": "1.0.0-scrapling",
+      "source": "MAPA Spain, ISTAT Italy, BMEL Germany, Jordbruksverket SE, DEFRA UK, ANSES FR, CBS NL, Eurostat",
+      "license": "Open Government / CC-BY 4.0 / OGL v3.0 / Etalab 2.0 / dl-de-by-2-0",
+      "attribution": "Credit MAPA, ISTAT, BMEL, Jordbruksverket, DEFRA, ANSES, CBS, and Eurostat",
+      "track": "Track A",
+      "governance_status": "VERIFIED \u2014 ATTRIBUTION REQUIRED"
+    },
+    {
+      "relative_path": "public/data/parquet_national/national_food_consumption_kg.parquet",
+      "distribution_path": "public/data/parquet_national/national_food_consumption_kg.parquet",
+      "size_bytes": 9320,
+      "sha256": "e138a0afcbd3586d7b6f5e536a99ed7346b1869e272b3081e6e6089c55141672",
+      "dataset_version": "1.0.0-scrapling",
+      "source": "MAPA Spain, ISTAT Italy, BMEL Germany, Jordbruksverket SE, DEFRA UK, ANSES FR, CBS NL, Eurostat",
+      "license": "Open Government / CC-BY 4.0 / OGL v3.0 / Etalab 2.0 / dl-de-by-2-0",
+      "attribution": "Credit MAPA, ISTAT, BMEL, Jordbruksverket, DEFRA, ANSES, CBS, and Eurostat",
+      "track": "Track A",
+      "governance_status": "VERIFIED \u2014 ATTRIBUTION REQUIRED"
+    },
+    {
+      "relative_path": "public/data/parquet_national/national_portals_catalog.parquet",
+      "distribution_path": "public/data/parquet_national/national_portals_catalog.parquet",
+      "size_bytes": 8721,
+      "sha256": "71d11f41032e758beb998f2ea591a6a1ac1599181cfc172d1dffa79fdfecf3a6",
+      "dataset_version": "1.0.0-scrapling",
+      "source": "MAPA Spain, ISTAT Italy, BMEL Germany, Jordbruksverket SE, DEFRA UK, ANSES FR, CBS NL, Eurostat",
+      "license": "Open Government / CC-BY 4.0 / OGL v3.0 / Etalab 2.0 / dl-de-by-2-0",
+      "attribution": "Credit MAPA, ISTAT, BMEL, Jordbruksverket, DEFRA, ANSES, CBS, and Eurostat",
+      "track": "Track A",
+      "governance_status": "VERIFIED \u2014 ATTRIBUTION REQUIRED"
+    },
+    {
       "relative_path": "public/data/agribalyse_full.json",
       "distribution_path": "public/data/agribalyse_full.json",
       "size_bytes": 1179631,
@@ -1902,6 +1992,18 @@
       "source": "ADEME Agribalyse, Open Food Facts, OpenAlex, Eurostat HICP, EFSA ref",
       "license": "Etalab 2.0 / ODbL 1.0 / CC0 / CC-BY 4.0",
       "attribution": "Preserve Open Food Facts ODbL 1.0, ADEME Etalab 2.0, Eurostat CC-BY 4.0",
+      "track": "Track A",
+      "governance_status": "VERIFIED \u2014 ATTRIBUTION REQUIRED"
+    },
+    {
+      "relative_path": "public/data/national_portals_atlas.json",
+      "distribution_path": "public/data/national_portals_atlas.json",
+      "size_bytes": 779433,
+      "sha256": "b2054e92038c1f1336b7e6f7810648aa21038d2f078b8a50b0679adfe9fd1144",
+      "dataset_version": "1.0.0-scrapling",
+      "source": "MAPA Spain, ISTAT Italy, BMEL Germany, Jordbruksverket SE, DEFRA UK, ANSES INCA3 FR, CBS NL, Eurostat",
+      "license": "Open Government / CC-BY 4.0 / OGL v3.0 / Etalab 2.0 / dl-de-by-2-0",
+      "attribution": "Credit MAPA, ISTAT, BMEL, SJV, DEFRA, ANSES, CBS, and Eurostat",
       "track": "Track A",
       "governance_status": "VERIFIED \u2014 ATTRIBUTION REQUIRED"
     },

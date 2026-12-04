@@ -256,6 +256,24 @@ HAVING COUNT(*) >= 10
 ORDER BY Mean_GIs_Per_Municipality DESC, Municipalities DESC
 LIMIT 25;`,
   },
+  {
+    id: 'national_portals_food_kg',
+    title: '14. Official National Food Portals (MAPA, ISTAT, BMEL, DEFRA, SJV, INCA3, CBS)',
+    badge: 'parquet_national/national_food_consumption_kg.parquet (5,273 rows across 5 tables)',
+    description:
+      'Compares latest harmonized official per-capita food consumption (kg/person/year) scraped via D4Vinci Scrapling alongside Eurostat food waste & organic farming benchmarks.',
+    sql: `SELECT
+  n.country_code AS Country,
+  n.food_group_harmonized AS Food_Group,
+  MAX(n.year) AS Latest_Year,
+  ROUND(MAX(CASE WHEN n.year = (SELECT MAX(n2.year) FROM national_food_consumption_kg n2 WHERE n2.country_code = n.country_code AND n2.food_group_harmonized = n.food_group_harmonized) THEN n.consumption_kg_per_capita_yr END), 2) AS Kg_Per_Capita_Yr,
+  n.source_org AS Official_Source
+FROM national_food_consumption_kg n
+WHERE n.consumption_kg_per_capita_yr IS NOT NULL
+  AND n.food_group_harmonized IN ('Meat & Charcuterie', 'Fish & Seafood', 'Fresh Vegetables', 'Fresh Fruit', 'Pulses & Legumes', 'Cheese')
+GROUP BY n.country_code, n.food_group_harmonized, n.source_org
+ORDER BY n.food_group_harmonized, Kg_Per_Capita_Yr DESC;`,
+  },
 ];
 
 export function DuckDBParquetWorkbench({ selectedCountry }: { selectedCountry: string }) {

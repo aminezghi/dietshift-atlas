@@ -4,6 +4,7 @@ import { fetchCachedJson } from '../services/dataProvider';
 import { downloadCsvContent, downloadJsonPayload } from '../utils/exportDownload';
 import { DataNatureBadge } from './DataNatureBadge';
 import { ClassificationInspector } from './ClassificationInspector';
+import { NationalPortalsObservatory } from './NationalPortalsObservatory';
 import {
   ALL_FORECAST_MODELS,
   FORECAST_MODEL_LABELS,
@@ -30,6 +31,7 @@ import {
   Download,
   ExternalLink,
   GitBranch,
+  Globe2,
   RefreshCw,
   Sparkles,
   TrendingUp,
@@ -202,7 +204,7 @@ export function NSIMLObservatory({
   const [forecastData, setForecastData] = useState<StatisticalForecastRecord[]>([]);
   const [rosettaData, setRosettaData] = useState<RosettaRow[]>([]);
 
-  const [activeSubTab, setActiveSubTab] = useState<'forecasts' | 'clustering' | 'nsi_equity' | 'rosetta'>('forecasts');
+  const [activeSubTab, setActiveSubTab] = useState<'forecasts' | 'clustering' | 'nsi_equity' | 'rosetta' | 'national_portals'>('forecasts');
   const [pcaHueMode, setPcaHueMode] = useState<'cluster' | 'quintile'>('cluster');
   const [selectedIndicator, setSelectedIndicator] = useState<string>('Healthy Whole-Food CPI Basket (2015=100)');
   const [selectedModel, setSelectedModel] = useState<ForecastModelId>('naive_drift');
@@ -860,6 +862,7 @@ export function NSIMLObservatory({
               { id: 'clustering', label: '2. PCA & silhouette regimes', icon: Sparkles },
               { id: 'nsi_equity', label: '3. NSI quintiles (INE / ISTAT)', icon: Building2 },
               { id: 'rosetta', label: '4. Classification & Rosetta mapper', icon: GitBranch },
+              { id: 'national_portals', label: '5. Official national portals (Scrapling)', icon: Globe2 },
             ].map((t) => {
               const Icon = t.icon;
               return (
@@ -1675,6 +1678,11 @@ export function NSIMLObservatory({
       {/* SUB-TAB 4: CLASSIFICATION & ROSETTA HARMONISATION INSPECTOR */}
       {activeSubTab === 'rosetta' && (
         <ClassificationInspector rosettaData={rosettaData} />
+      )}
+
+      {/* SUB-TAB 5: OFFICIAL EUROPEAN NATIONAL FOOD PORTALS (SCRAPLING) */}
+      {activeSubTab === 'national_portals' && (
+        <NationalPortalsObservatory selectedCountry={selectedCountry} />
       )}
     </div>
   );
