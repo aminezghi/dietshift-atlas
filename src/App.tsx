@@ -51,6 +51,12 @@ const ConsumerBehaviorPulse = lazy(() =>
 const GS1ImmaginoObservatory = lazy(() =>
   import('./components/GS1ImmaginoObservatory').then((m) => ({ default: m.GS1ImmaginoObservatory }))
 );
+const MonthlyHicpBigDataPanel = lazy(() =>
+  import('./components/BigDataSectionExtensions').then((m) => ({ default: m.MonthlyHicpBigDataPanel }))
+);
+const GlobalFaostatDietTable = lazy(() =>
+  import('./components/BigDataSectionExtensions').then((m) => ({ default: m.GlobalFaostatDietTable }))
+);
 const NutritionComparisonPanel = lazy(() =>
   import('./components/NutritionComparisonPanel').then((m) => ({ default: m.NutritionComparisonPanel }))
 );
@@ -1798,6 +1804,10 @@ export function App() {
                   </table>
                 </div>
               </div>
+
+              <Suspense fallback={null}>
+                <GlobalFaostatDietTable />
+              </Suspense>
             </div>
           )}
 
@@ -2000,6 +2010,10 @@ export function App() {
                   </table>
                 </div>
               </div>
+
+              <Suspense fallback={null}>
+                <GlobalFaostatDietTable />
+              </Suspense>
             </div>
           )}
 
@@ -2077,6 +2091,10 @@ export function App() {
                 </div>
               </div>
               </div>
+
+              <Suspense fallback={null}>
+                <MonthlyHicpBigDataPanel selectedCountry={currentProfile.code} />
+              </Suspense>
             </div>
           )}
 
@@ -2221,7 +2239,9 @@ export function App() {
                 {/* Quick Architecture Metadata Pills */}
                 <div className="flex flex-wrap items-center gap-2 pt-3 text-xs font-mono-num text-[var(--color-muted)]">
                   <span className="almanac-well px-2.5 py-1">4 System Tiers (Ingestion, DuckDB, Analytics, UI Deck)</span>
-                  <span className="almanac-well px-2.5 py-1">{datasetsRegistry?.total_datasets ?? 18} In-Memory Parquet Tables ({(datasetsRegistry?.total_records ?? 17466).toLocaleString()} rows)</span>
+                  <span className="almanac-well px-2.5 py-1">
+                    {datasetsRegistry?.total_datasets ?? 19} Core + 13 Extended Parquet Views (~169k total rows)
+                  </span>
                   <span className="almanac-well px-2.5 py-1">Dual Schematics (Editorial SVG + Floorplan)</span>
                   <span className="almanac-well px-2.5 py-1 text-[var(--color-accent)] font-semibold">
                     D4Vinci Scrapling 0.5.1 + DuckDB-Wasm
@@ -2266,7 +2286,8 @@ export function App() {
                   </h3>
                   <p className="text-xs text-[var(--color-muted)] leading-relaxed font-serif-label">
                     DuckDB-Wasm running inside the browser worker thread, executing SQL queries in client memory across 19
-                    registered ZSTD Parquet tables without requiring any backend server.
+                    canonical core + 13 extended statutory/national/big-data ZSTD Parquet tables (32 views, ~169k rows)
+                    without requiring any backend server.
                   </p>
                   <div className="pt-2 text-[11px] font-mono-num text-[var(--color-ink)] space-y-1">
                     <div>• <b>duckdbEngine.ts:</b> Wasm singleton worker</div>

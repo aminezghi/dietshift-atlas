@@ -274,6 +274,80 @@ WHERE n.consumption_kg_per_capita_yr IS NOT NULL
 GROUP BY n.country_code, n.food_group_harmonized, n.source_org
 ORDER BY n.food_group_harmonized, Kg_Per_Capita_Yr DESC;`,
   },
+  {
+    id: 'pan_eu_hicp_67k',
+    title: '15. 67.8k-Row Pan-EU Monthly Food Inflation (44 Jurisdictions × 12 COICOPs)',
+    badge: 'parquet_national/consumer_hicp_food_divergence.parquet (67,848 rows)',
+    description:
+      'Compares 2025 vs 2015 cumulative inflation across Fresh Vegetables, Fruit, Meat, Dairy, Oils & Confectionery across all European countries.',
+    sql: `SELECT
+  country_code AS Country,
+  country_name AS Jurisdiction,
+  MAX(CASE WHEN coicop_code = 'CP0117' AND month LIKE '2025-%' THEN index_2015_100 END) AS Veg_2025_Peak,
+  MAX(CASE WHEN coicop_code = 'CP0116' AND month LIKE '2025-%' THEN index_2015_100 END) AS Fruit_2025_Peak,
+  MAX(CASE WHEN coicop_code = 'CP0112' AND month LIKE '2025-%' THEN index_2015_100 END) AS Meat_2025_Peak,
+  MAX(CASE WHEN coicop_code = 'CP0118' AND month LIKE '2025-%' THEN index_2015_100 END) AS Confectionery_2025_Peak
+FROM consumer_hicp_food_divergence
+GROUP BY country_code, country_name
+HAVING Veg_2025_Peak IS NOT NULL
+ORDER BY Veg_2025_Peak DESC
+LIMIT 25;`,
+  },
+  {
+    id: 'faostat_global_63yr',
+    title: '16. 13.6k-Row Global 63-Year FAOSTAT Protein & Calorie Transition (1961–2024)',
+    badge: 'parquet_national/faostat_global_diet_panel.parquet (13,672 rows)',
+    description:
+      'Compares 1961 vs latest plant-protein share, daily calories, and total meat supply across European & global economies.',
+    sql: `SELECT
+  iso3,
+  country_name AS Country,
+  MIN(CASE WHEN year = 1961 THEN plant_protein_share_pct END) AS Plant_Prot_1961_Pct,
+  MAX(CASE WHEN year >= 2021 THEN plant_protein_share_pct END) AS Plant_Prot_Latest_Pct,
+  MAX(CASE WHEN year >= 2021 THEN total_meat_kg_yr END) AS Total_Meat_Latest_kg_yr,
+  MAX(CASE WHEN year >= 2021 THEN daily_calories_kcal END) AS Daily_Kcal_Latest
+FROM faostat_global_diet_panel
+WHERE iso3 IN ('ITA','FRA','DEU','ESP','GBR','NLD','SWE','POL','USA','JPN','IND','BRA')
+GROUP BY iso3, country_name
+ORDER BY Plant_Prot_Latest_Pct DESC;`,
+  },
+  {
+    id: 'open_prices_5k_receipts',
+    title: '17. 5k-Row Live European Supermarket Receipt Micro-Ledger (Open Prices)',
+    badge: 'parquet_national/open_prices_eu_receipts.parquet (5,000 rows)',
+    description:
+      'Aggregates median observed EUR prices, discount rates & organic shares across retailers and European markets from 2025–2026 receipts.',
+    sql: `SELECT
+  country_code AS Country,
+  COUNT(*) AS Receipts,
+  ROUND(MEDIAN(price_eur), 2) AS Median_Price_EUR,
+  ROUND(100.0 * AVG(CASE WHEN price_is_discounted THEN 1 ELSE 0 END), 1) AS Promo_Discount_Pct,
+  ROUND(100.0 * AVG(CASE WHEN is_organic THEN 1 ELSE 0 END), 1) AS Organic_Pct,
+  ROUND(100.0 * AVG(CASE WHEN is_vegan THEN 1 ELSE 0 END), 1) AS Vegan_Pct
+FROM open_prices_eu_receipts
+GROUP BY country_code
+HAVING COUNT(*) >= 10
+ORDER BY Receipts DESC;`,
+  },
+  {
+    id: 'ehis_obesity_bmi_equity',
+    title: '18. Eurostat Adult Obesity (BMI >= 30) & Diet Equity Across 30+ EU Countries',
+    badge: 'parquet_national/eurostat_ehis_diet_bmi_equity.parquet (2,710 rows)',
+    description:
+      'Quantifies how adult obesity prevalence (BMI >= 30%) diverges between lower-secondary (ED0-2) and tertiary-educated (ED5-8) cohorts.',
+    sql: `SELECT
+  country_code AS Country,
+  country_name AS Jurisdiction,
+  MAX(CASE WHEN stratifier_code = 'TOTAL' THEN value_pct END) AS Obesity_Total_Pct,
+  MAX(CASE WHEN stratifier_code = 'ED0-2' THEN value_pct END) AS Obesity_LowerSec_Pct,
+  MAX(CASE WHEN stratifier_code = 'ED5-8' THEN value_pct END) AS Obesity_Tertiary_Pct,
+  ROUND(MAX(CASE WHEN stratifier_code = 'ED0-2' THEN value_pct END) - MAX(CASE WHEN stratifier_code = 'ED5-8' THEN value_pct END), 1) AS Equity_Gap_Pts
+FROM eurostat_ehis_diet_bmi_equity
+WHERE dataset_code = 'hlth_ehis_bm1e' AND indicator_code = 'BMI_GE30' AND year = 2019 AND country_code NOT LIKE 'EU%'
+GROUP BY country_code, country_name
+HAVING Equity_Gap_Pts IS NOT NULL
+ORDER BY Equity_Gap_Pts DESC;`,
+  },
 ];
 
 export function DuckDBParquetWorkbench({ selectedCountry }: { selectedCountry: string }) {
@@ -298,6 +372,12 @@ export function DuckDBParquetWorkbench({ selectedCountry }: { selectedCountry: s
     cohd: number | null;
     poore: number | null;
     scrapling: number | null;
+    hicpFood: number | null;
+    faostatGlobal: number | null;
+    openPricesReceipts: number | null;
+    ehisEquity: number | null;
+    wikimediaMonthly: number | null;
+    giMunicipalities: number | null;
   }>({
     agribalyse: null,
     off: null,
@@ -312,6 +392,12 @@ export function DuckDBParquetWorkbench({ selectedCountry }: { selectedCountry: s
     cohd: null,
     poore: null,
     scrapling: null,
+    hicpFood: null,
+    faostatGlobal: null,
+    openPricesReceipts: null,
+    ehisEquity: null,
+    wikimediaMonthly: null,
+    giMunicipalities: null,
   });
 
   const executeSql = async (queryToRun: string) => {
@@ -344,6 +430,12 @@ export function DuckDBParquetWorkbench({ selectedCountry }: { selectedCountry: s
       ['cohd', 'global_healthy_diet_affordability'],
       ['poore', 'global_poore_nemecek_lca'],
       ['scrapling', 'scrapling_retail_claims'],
+      ['hicpFood', 'consumer_hicp_food_divergence'],
+      ['faostatGlobal', 'faostat_global_diet_panel'],
+      ['openPricesReceipts', 'open_prices_eu_receipts'],
+      ['ehisEquity', 'eurostat_ehis_diet_bmi_equity'],
+      ['wikimediaMonthly', 'consumer_wikimedia_monthly_trends'],
+      ['giMunicipalities', 'gi_municipality_index'],
     ];
 
     (async () => {
@@ -461,7 +553,7 @@ ORDER BY region_name, quintile_num;`;
               Section V. DuckDB-Wasm Columnar SQL Engine over Apache Parquet
             </h2>
             <p className="almanac-label">
-              Client-side analytical SQL over ZSTD-compressed Apache Parquet files available in this archive ({countsLoaded && tableCounts.giTerroir === null ? '13 open Track A tables active; 6 Track B tables excluded' : 'up to 19 Parquet views registered in browser memory'}).
+              Client-side analytical SQL over ZSTD-compressed Apache Parquet files available in this archive ({countsLoaded && tableCounts.giTerroir === null ? '13 core + 13 extended open Track A tables active; 6 Track B tables excluded' : 'all 32 Parquet views (~169k rows) registered in browser memory'}).
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2 text-xs font-mono-num">
@@ -497,6 +589,24 @@ ORDER BY region_name, quintile_num;`;
             </span>
             <span className="px-2 py-0.5 almanac-well">
               gi_terroir ({formatCount(tableCounts.giTerroir)})
+            </span>
+            <span className="px-2 py-0.5 almanac-well">
+              hicp_food_divergence ({formatCount(tableCounts.hicpFood)})
+            </span>
+            <span className="px-2 py-0.5 almanac-well">
+              faostat_global ({formatCount(tableCounts.faostatGlobal)})
+            </span>
+            <span className="px-2 py-0.5 almanac-well">
+              open_prices_receipts ({formatCount(tableCounts.openPricesReceipts)})
+            </span>
+            <span className="px-2 py-0.5 almanac-well">
+              wikimedia_monthly ({formatCount(tableCounts.wikimediaMonthly)})
+            </span>
+            <span className="px-2 py-0.5 almanac-well">
+              ehis_diet_bmi ({formatCount(tableCounts.ehisEquity)})
+            </span>
+            <span className="px-2 py-0.5 almanac-well">
+              gi_municipality_index ({formatCount(tableCounts.giMunicipalities)})
             </span>
           </div>
         </div>

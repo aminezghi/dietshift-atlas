@@ -947,28 +947,57 @@ def parse_istat_italy() -> list[dict[str, Any]]:
                 }
             )
 
-    # 6D. AVQ BMI & Weight (MEASURE == 'HSC')
+    # 6D. AVQ BMI & Weight (sum THV across mutually exclusive weighing-frequency buckets / total THV)
+    bmi_thv: dict[tuple[int, str, str], float] = defaultdict(float)
     with open(CACHE_DIR / "istat_it_bmi_avq.csv", encoding="utf-8", errors="ignore") as f:
         for row in csv.DictReader(f):
-            if row.get("MEASURE") != "HSC" or row.get("EDU_LEV_HIGHEST") != "99" or row.get("LABOUR_PROFESS_STATUS_B") != "99":
+            if (
+                row.get("MEASURE") != "THV"
+                or row.get("REF_AREA") != "IT"
+                or row.get("AGE") != "Y_GE18"
+                or row.get("EDU_LEV_HIGHEST") != "99"
+                or row.get("LABOUR_PROFESS_STATUS_B") != "99"
+            ):
                 continue
             dt = row.get("DATA_TYPE", "")
-            if dt not in ISTAT_DATA_LABELS:
-                continue
-            sex_lbl = {"1": "Males", "2": "Females", "9": "Total Adults >= 18"}[row.get("SEX", "9")]
+            sex = row.get("SEX", "")
             val = _to_float(row.get("OBS_VALUE"))
             yr = _to_float(row.get("TIME_PERIOD"))
-            if val is None or yr is None:
+            if val is None or yr is None or sex not in {"1", "2", "9"}:
+                continue
+            yr_int = int(yr)
+            if dt.startswith("18_BMI_OBESI_"):
+                bmi_thv[(yr_int, sex, "OBESI")] += val
+            elif dt.startswith("18_BMI_SOVRA_"):
+                bmi_thv[(yr_int, sex, "SOVRA")] += val
+            elif dt.startswith("18_BMI_NORM"):
+                bmi_thv[(yr_int, sex, "NORM")] += val
+            elif dt.startswith("18_FREQ_PESO_"):
+                bmi_thv[(yr_int, sex, "TOTAL")] += val
+
+    bmi_labels = {
+        "OBESI": "Adult Obesity BMI >= 30 (%)",
+        "SOVRA": "Adult Overweight (%)",
+        "NORM": "Adult Normal Weight (%)",
+    }
+    sex_labels = {"1": "Males", "2": "Females", "9": "Total Adults >= 18"}
+    for (yr_int, sex, grp_key), tot_val in sorted(
+        ((k[0], k[1], k[2]), v) for k, v in bmi_thv.items() if k[2] == "TOTAL" and v > 0
+    ):
+        sex_lbl = sex_labels[sex]
+        for bmi_code, bmi_lbl in bmi_labels.items():
+            grp_val = bmi_thv.get((yr_int, sex, bmi_code), 0.0)
+            if grp_val <= 0:
                 continue
             out.append(
                 {
                     "dataset_code": "83_85_DF_DCCV_AVQ_PERSONE1_227",
                     "domain": "avq_bmi",
                     "ref_area": "Italy (National)",
-                    "indicator_label": ISTAT_DATA_LABELS[dt],
+                    "indicator_label": bmi_lbl,
                     "demographic_or_sector": sex_lbl,
-                    "year": int(yr),
-                    "value": round(val, 2),
+                    "year": yr_int,
+                    "value": round((grp_val / tot_val) * 100.0, 2),
                     "unit": "% of adults >= 18",
                     "source_url": "https://esploradati.istat.it/SDMXWS/rest/data/83_85_DF_DCCV_AVQ_PERSONE1_227/?startPeriod=2018",
                 }
@@ -1096,6 +1125,7 @@ def parse_europe_organic_and_waste(
     nace_labels = {
         "TOT": "Total food waste",
         "EP_HH": "Households",
+        "HH": "Households",
         "A01_A03_FOOD": "Primary production (agriculture & fisheries)",
         "C10_C11": "Food & beverage manufacturing",
         "G46_G47_FOOD": "Retail & distribution",

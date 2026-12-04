@@ -167,6 +167,28 @@ export function DataCatalogModal({ registry, open, onClose }: DataCatalogModalPr
           </span>
         </div>
 
+        {/* Extended Statutory, National & Big-Data Lakehouse Summary */}
+        <details className="px-4 py-2 bg-[var(--color-paper-2)] border-b border-[var(--color-rule)] text-xs">
+          <summary className="cursor-pointer font-mono-num font-semibold text-[var(--color-ink)]">
+            + Extended Track A Lakehouse in DuckDB-Wasm: 13 Statutory, National &amp; Big-Data Parquet Views (~151k additional rows)
+          </summary>
+          <div className="mt-2 grid grid-cols-1 md:grid-cols-3 gap-2 font-mono-num text-[11px] text-[var(--color-muted)] pb-1">
+            <div>• <b>consumer_hicp_food_divergence</b>: 67,848 rows (44 geos × 12 COICOPs)</div>
+            <div>• <b>gi_municipality_index</b>: 50,763 rows (IT/FR/ES LAU municipalities)</div>
+            <div>• <b>faostat_global_diet_panel</b>: 13,672 rows (191+ countries, 1961–2024)</div>
+            <div>• <b>consumer_wikimedia_monthly_trends</b>: 5,761 rows (106 mos × 8 langs)</div>
+            <div>• <b>open_prices_eu_receipts</b>: 5,000 rows (live EUR EU receipts)</div>
+            <div>• <b>eurostat_ehis_diet_bmi_equity</b>: 2,710 rows (fv3e/fv3i/fv3u/bm1e)</div>
+            <div>• <b>istat_italy_diet_quality</b>: 2,180 rows (AVQ habits &amp; THV BMI)</div>
+            <div>• <b>europe_organic_food_waste</b>: 1,904 rows (env_wasfw &amp; org_cropar)</div>
+            <div>• <b>mapa_spain_subnational_food</b>: 655 rows (17 CCAA &amp; sociodem)</div>
+            <div>• <b>national_food_consumption_kg</b>: 502 rows (ES/DE/SE/GBR/FR)</div>
+            <div>• <b>mapa_spain_channels_lifecycle</b>: 333 rows (retail channels &amp; cohorts)</div>
+            <div>• <b>consumer_open_retail_telemetry</b>: 47 rows (OFF 5.13M SKUs + promo)</div>
+            <div>• <b>national_portals_catalog</b>: 32 rows (SHA-256 Scrapling audit)</div>
+          </div>
+        </details>
+
         {/* Split Body */}
         <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 overflow-hidden">
           {/* Left Dataset List */}

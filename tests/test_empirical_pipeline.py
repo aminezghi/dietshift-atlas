@@ -428,6 +428,23 @@ def test_national_portals_scrapling_parquet_invariants():
     deep_atlas = json.loads(deep_atlas_path.read_text(encoding="utf-8"))
     assert len(deep_atlas["eurostat_ehis_education_2019"]) >= 20
 
+    waste_rows = deep_atlas["eurostat_food_waste_latest"]
+    waste_with_hh = [r for r in waste_rows if r.get("households_kg_capita") is not None]
+    assert len(waste_with_hh) >= 20, "Missing Eurostat Households food waste rows"
+    it_waste = next((r for r in waste_with_hh if r["country_code"] == "IT"), None)
+    assert it_waste is not None and it_waste["households_kg_capita"] >= 80 and it_waste["restaurants_kg_capita"] > 0
+
+    istat_2025_obesity = next(
+        (
+            r for r in deep_atlas["istat_national_habit_trends"]
+            if r["year"] == 2025 and r["domain"] == "avq_bmi" and "Obesity" in r["indicator_label"]
+        ),
+        None,
+    )
+    assert istat_2025_obesity is not None and 8.0 <= istat_2025_obesity["value"] <= 18.0, (
+        f"Unexpected ISTAT 2025 Obesity prevalence: {istat_2025_obesity}"
+    )
+
 
 def test_consumer_big_data_trends_invariants():
     trends_path = DATA_DIR / "consumer_big_data_trends.json"
@@ -457,6 +474,10 @@ def test_consumer_big_data_trends_invariants():
     assert all(t["works_2024"] > 0 and t["works_2025"] > 0 for t in oa_themes)
 
     pq_counts = trends["metadata"]["parquet_row_counts"]
+    assert pq_counts["consumer_hicp_food_divergence"] >= 50_000
+    assert pq_counts["faostat_global_diet_panel"] >= 10_000
+    assert pq_counts["open_prices_eu_receipts"] >= 4_000
+    assert pq_counts["eurostat_ehis_diet_bmi_equity"] >= 1_000
     for pq_stem, expected_rows in pq_counts.items():
         pq_path = nat_pq_dir / f"{pq_stem}.parquet"
         assert pq_path.exists(), f"{pq_stem}.parquet is missing"

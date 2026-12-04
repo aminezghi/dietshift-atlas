@@ -11,12 +11,10 @@ import { ResourceDisclosureBanner } from './ResourceDisclosureBanner';
 import { downloadCsvContent, downloadJsonPayload, serializeCsvTable } from '../utils/exportDownload';
 import {
   Activity,
-  Award,
   Code2,
   Download,
   ExternalLink,
   Filter,
-  Globe,
   MessageSquare,
   RotateCcw,
   Search,
@@ -74,65 +72,14 @@ interface SocialPost {
   source_url: string;
 }
 
-interface GITerroirRecord {
-  gi_id: string;
-  file_number?: string;
-  product_name: string;
-  country_code: string;
-  gi_scheme: string;
-  product_sector?: string;
-  registration_status: string;
-  protection_date: string;
-  eu_class: string;
-  dietary_role: string;
-  nova_group: number;
-  nutriscore_typical: string;
-  co2_kg_per_kg: number;
-  water_L_per_kg: number;
-  land_m2_per_kg: number;
-  price_premium_pct: number;
-  foodex2_code: string;
-  lat: number;
-  lon: number;
-  data_source: string;
-  source_url: string;
-  giview_url?: string;
-  qualigeo_url?: string;
-  disciplinare_note: string;
-}
-
-interface GICountrySummary {
-  country_code: string;
-  country_name: string;
-  total_all_gis?: number;
-  total_registered_food_gis: number;
-  wine_gis_count?: number;
-  spirit_gis_count?: number;
-  plant_heritage_gis_count: number;
-  olive_oil_gis_count: number;
-  cheese_dairy_gis_count: number;
-  meat_charcuterie_gis_count: number;
-  plant_gi_share_pct: number;
-  gi_turnover_eur_billion: number;
-  nuts2_gi_diet_adherence_corr_r: number;
-  flagship_plant_gi: string;
-  flagship_animal_gi: string;
-}
-
 interface ConsumerPulseBundle {
   generated_at: string;
   scrapling_ready: boolean;
   off_product_count: number;
   gi_total_count?: number;
-  giview_official_count?: number;
-  qualigeo_official_count?: number;
-  wikimedia_annual_views: Record<string, Record<string, number>>;
-  wikimedia_language_totals: Record<string, Record<string, number>>;
   country_behavior_profiles: CountryBehaviorProfile[];
   longitudinal_pulse: LongitudinalPulseRow[];
   social_discourse_posts: SocialPost[];
-  gi_terroir_records?: GITerroirRecord[];
-  gi_country_summary?: GICountrySummary[];
 }
 
 export function ConsumerBehaviorPulse({
@@ -155,11 +102,6 @@ export function ConsumerBehaviorPulse({
     (supportedPulseCountries.includes(selectedCountry) ? selectedCountry : 'IT');
   const [selectedFrame, setSelectedFrame] = useState<string>('ALL');
   const [selectedPlatform, setSelectedPlatform] = useState<string>('ALL');
-  const [giSectorFilter, setGiSectorFilter] = useState<string>('FOOD');
-  const [giClassFilter, setGiClassFilter] = useState<string>('ALL');
-  const [giSchemeFilter, setGiSchemeFilter] = useState<string>('ALL');
-  const [giSearch, setGiSearch] = useState<string>('');
-  const [giPage, setGiPage] = useState<number>(1);
   const [showScraplingModal, setShowScraplingModal] = useState<boolean>(false);
   const [simPriceCutPct, setSimPriceCutPct] = useState<number>(0);
   const [simTrustGainPct, setSimTrustGainPct] = useState<number>(0);
@@ -188,8 +130,6 @@ export function ConsumerBehaviorPulse({
               fetchCachedJson<CountryBehaviorProfile[]>('data/consumer_pulse_rows.json', { forceRetry }),
               fetchConsumerOpenInfodemiology<{
                 generated_at?: string;
-                wikimedia_annual_views?: Record<string, Record<string, number>>;
-                wikimedia_language_totals?: Record<string, Record<string, number>>;
                 longitudinal_pulse?: LongitudinalPulseRow[];
               }>({ forceRetry }),
             ]);
@@ -199,8 +139,6 @@ export function ConsumerBehaviorPulse({
                 generated_at: infodem.generated_at || 'track-a-open-slice',
                 scrapling_ready: false,
                 off_product_count: 3197,
-                wikimedia_annual_views: infodem.wikimedia_annual_views ?? {},
-                wikimedia_language_totals: infodem.wikimedia_language_totals ?? {},
                 country_behavior_profiles: openProfilesRes.value,
                 longitudinal_pulse: infodem.longitudinal_pulse ?? [],
                 social_discourse_posts: [],
@@ -489,63 +427,6 @@ export function ConsumerBehaviorPulse({
     };
   }, [activeLongitudinal]);
 
-  /* Chart 3: Multi-Language Wikimedia Pageviews Totals by Topic (EN, DE, FR, ES, IT, NL) */
-  const wikiLanguageChartOption = useMemo(() => {
-    if (!pulseData) return {};
-    const langs = ['EN', 'DE', 'FR', 'ES', 'IT', 'NL'].filter((l) => pulseData.wikimedia_language_totals[l]);
-    const topics = [
-      { key: 'Plant-Based & Vegan Transition', label: 'Plant-Based Transition', color: '#163d4a' },
-      { key: 'Mediterranean & Planetary Health Diet', label: 'Mediterranean Diet', color: '#3f6f7d' },
-      { key: 'Ultra-Processed Food & NOVA', label: 'Ultra-Processed & NOVA 4', color: '#8a1253' },
-    ];
-
-    return {
-      backgroundColor: 'transparent',
-      tooltip: {
-        trigger: 'axis',
-        backgroundColor: '#eaedf2',
-        borderColor: '#2d3643',
-        textStyle: { color: '#111827', fontFamily: 'IBM Plex Mono, monospace', fontSize: 12 },
-      },
-      legend: {
-        top: 0,
-        itemGap: 10,
-        itemWidth: 12,
-        itemHeight: 8,
-        textStyle: { color: '#2d3643', fontFamily: 'Newsreader, Georgia, serif', fontSize: 11 },
-      },
-      grid: { top: 62, right: 16, bottom: 38, left: 62 },
-      xAxis: {
-        type: 'category',
-        data: langs.map((l) => `${l}.wiki`),
-        axisLabel: { color: '#2d3643', fontFamily: 'IBM Plex Mono, monospace', fontSize: 11, interval: 0 },
-      },
-      yAxis: {
-        type: 'value',
-        min: 0,
-        name: 'Views (2019–25)',
-        nameLocation: 'middle',
-        nameGap: 44,
-        nameTextStyle: { color: '#3d4654', fontFamily: 'Newsreader, Georgia, serif', fontSize: 11 },
-        splitNumber: 4,
-        splitLine: { lineStyle: { color: '#aeb6c4', type: 'solid' } },
-        axisLabel: {
-          color: '#3d4654',
-          fontFamily: 'IBM Plex Mono, monospace',
-          fontSize: 10,
-          formatter: (v: number) => (v >= 1_000_000 ? `${(v / 1_000_000).toFixed(1)}M` : `${(v / 1_000).toFixed(0)}k`),
-        },
-      },
-      series: topics.map((t) => ({
-        name: t.label,
-        type: 'bar',
-        barMaxWidth: 16,
-        itemStyle: { color: t.color, borderRadius: [2, 2, 0, 0] },
-        data: langs.map((l) => pulseData.wikimedia_language_totals[l]?.[t.key] || 0),
-      })),
-    };
-  }, [pulseData]);
-
   const filteredPosts = useMemo(() => {
     if (!pulseData) return [];
     return pulseData.social_discourse_posts.filter(
@@ -554,102 +435,6 @@ export function ConsumerBehaviorPulse({
         (selectedPlatform === 'ALL' || (p.platform || 'Hacker News (Algolia API)') === selectedPlatform)
     );
   }, [pulseData, selectedFrame, selectedPlatform]);
-
-  const filteredGIRecords = useMemo(() => {
-    if (!pulseData?.gi_terroir_records) return [];
-    const q = giSearch.trim().toLowerCase();
-    return pulseData.gi_terroir_records.filter((r) => {
-      const matchSector = giSectorFilter === 'ALL' || (r.product_sector || 'FOOD') === giSectorFilter;
-      const matchClass = giClassFilter === 'ALL' || r.eu_class === giClassFilter;
-      const matchScheme = giSchemeFilter === 'ALL' || r.gi_scheme === giSchemeFilter;
-      const matchQuery =
-        !q ||
-        r.product_name.toLowerCase().includes(q) ||
-        r.country_code.toLowerCase().includes(q) ||
-        r.eu_class.toLowerCase().includes(q) ||
-        r.disciplinare_note.toLowerCase().includes(q);
-      return matchSector && matchClass && matchScheme && matchQuery;
-    });
-  }, [pulseData, giSectorFilter, giClassFilter, giSchemeFilter, giSearch]);
-
-  /* Chart 4: GI Terroir Heritage Matrix (Plant-Origin GIs vs. Animal-Origin GIs by Country) */
-  const giCountryChartOption = useMemo(() => {
-    const summary = pulseData?.gi_country_summary || [];
-    if (summary.length === 0) return {};
-    const countries = summary.map((s) => s.country_code);
-
-    return {
-      backgroundColor: 'transparent',
-      tooltip: {
-        trigger: 'axis',
-        backgroundColor: '#eaedf2',
-        borderColor: '#2d3643',
-        textStyle: { color: '#111827', fontFamily: 'IBM Plex Mono, monospace', fontSize: 12 },
-      },
-      legend: {
-        top: 0,
-        itemGap: 10,
-        itemWidth: 12,
-        itemHeight: 8,
-        textStyle: { color: '#2d3643', fontFamily: 'Newsreader, Georgia, serif', fontSize: 11 },
-      },
-      grid: { top: 64, right: 52, bottom: 38, left: 54 },
-      xAxis: {
-        type: 'category',
-        data: countries,
-        axisLabel: { color: '#2d3643', fontFamily: 'IBM Plex Mono, monospace', fontSize: 11, interval: 0 },
-      },
-      yAxis: [
-        {
-          type: 'value',
-          min: 0,
-          name: 'GI count',
-          nameLocation: 'middle',
-          nameGap: 38,
-          nameTextStyle: { color: '#3d4654', fontFamily: 'Newsreader, Georgia, serif', fontSize: 11 },
-          splitNumber: 4,
-          splitLine: { lineStyle: { color: '#aeb6c4', type: 'solid' } },
-          axisLabel: { color: '#3d4654', fontFamily: 'IBM Plex Mono, monospace', fontSize: 10 },
-        },
-        {
-          type: 'value',
-          min: 0,
-          max: 1,
-          name: 'Diet corr (r)',
-          nameLocation: 'middle',
-          nameGap: 38,
-          nameTextStyle: { color: '#8a1253', fontFamily: 'Newsreader, Georgia, serif', fontSize: 11 },
-          splitLine: { show: false },
-          axisLabel: { color: '#8a1253', fontFamily: 'IBM Plex Mono, monospace', fontSize: 10 },
-        },
-      ],
-      series: [
-        {
-          name: 'Plant & olive oil GIs (1.5–1.6)',
-          type: 'bar',
-          barMaxWidth: 14,
-          itemStyle: { color: '#163d4a', borderRadius: [2, 2, 0, 0] },
-          data: summary.map((s) => s.plant_heritage_gis_count + s.olive_oil_gis_count),
-        },
-        {
-          name: 'Cheese & meat GIs (1.1–1.3)',
-          type: 'bar',
-          barMaxWidth: 14,
-          itemStyle: { color: '#6b4c1b', borderRadius: [2, 2, 0, 0] },
-          data: summary.map((s) => s.cheese_dairy_gis_count + s.meat_charcuterie_gis_count),
-        },
-        {
-          name: 'NUTS2 diet corr (r)',
-          type: 'line',
-          yAxisIndex: 1,
-          symbolSize: 6,
-          itemStyle: { color: '#8a1253' },
-          lineStyle: { width: 2.2, color: '#8a1253' },
-          data: summary.map((s) => s.nuts2_gi_diet_adherence_corr_r),
-        },
-      ],
-    };
-  }, [pulseData]);
 
   if (pulseDisclosure && !pulseData) {
     return (
@@ -1076,88 +861,64 @@ x_feed  = Fetcher.get('https://news.google.com/rss/search?q=site:x.com+("ultra-p
         </div>
       </div>
 
-      {/* Row 2: Multi-Language Wikimedia Infodemiology + Cross-Country Behavioral Barrier Matrix */}
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
-        <div className="xl:col-span-5 almanac-sheet p-5">
-          <div className="pb-2.5 mb-3 rule-firm">
+      {/* Row 2: Cross-Country Behavioral Barrier Matrix (Wikimedia 106-mo stream consolidated into Plate III-H) */}
+      <div className="almanac-sheet p-5">
+        <div className="pb-2.5 mb-3 rule-firm flex flex-wrap items-center justify-between gap-2">
+          <div>
             <h3 className="text-base font-semibold flex items-center gap-2">
-              <Globe className="w-4 h-4" />
-              Plate III-C. Live European Wikimedia Pageviews by language (2019–2025)
+              <Search className="w-4 h-4" />
+              Cross-national behavioral barriers & price elasticities (click row to inspect)
             </h3>
             <p className="almanac-label">
-              Harvested from the Wikimedia REST API across English, German, French, Spanish, Italian, and Dutch
-              encyclopedia editions.
+              Compares why consumers fail to translate sustainable diet intentions into daily practice across 8
+              jurisdictions. Multilingual 106-month Wikimedia attention trends now live in <strong>Plate III-H (Tab 2)</strong> below.
             </p>
           </div>
-          <div className="h-76 w-full">
-            {Object.keys(pulseData.wikimedia_language_totals).length > 0 ? (
-              <ReactECharts option={wikiLanguageChartOption} style={{ height: '100%', width: '100%' }} notMerge={true} />
-            ) : (
-              <div className="h-full flex items-center justify-center p-4 almanac-well text-xs text-center text-[var(--color-muted)]">
-                Multilingual Wikimedia language-totals series are bundled in Track B; national behavioral search-to-plate correlations remain available in the country matrix.
-              </div>
-            )}
-          </div>
         </div>
-
-        <div className="xl:col-span-7 almanac-sheet p-5">
-          <div className="pb-2.5 mb-3 rule-firm flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h3 className="text-base font-semibold flex items-center gap-2">
-                <Search className="w-4 h-4" />
-                Cross-national behavioral barriers & price elasticities (click row to inspect)
-              </h3>
-              <p className="almanac-label">
-                Compares why consumers fail to translate sustainable diet intentions into daily practice across 8
-                jurisdictions.
-              </p>
-            </div>
-          </div>
-          <div className="overflow-x-auto">
-            <table className="almanac-table">
-              <thead>
-                <tr>
-                  <th>Jurisdiction</th>
-                  <th className="text-right">Stated intent</th>
-                  <th className="text-right">Actual adherence</th>
-                  <th className="text-right">Price barrier</th>
-                  <th className="text-right">Clean-label distrust</th>
-                  <th className="text-right">Healthy ε (own-price)</th>
-                  <th className="text-right">Plant-meat ε</th>
-                  <th className="text-right">Search→Retail lag</th>
-                </tr>
-              </thead>
-              <tbody>
-                {pulseData.country_behavior_profiles.map((row) => {
-                  const isSelected = row.country_code === activeCountry;
-                  return (
-                    <tr
-                      key={row.country_code}
-                      onClick={() => handleCountryChange(row.country_code)}
-                      className={`cursor-pointer ${
-                        isSelected ? 'bg-[var(--color-paper-2)] font-semibold' : 'hover:bg-[var(--color-paper-2)]'
-                      }`}
-                    >
-                      <td className="font-semibold text-[var(--color-ink)]">
-                        [{row.country_code}] {row.country_name}
-                      </td>
-                      <td className="num text-right">{row.stage2_stated_sustainability_intent_pct}%</td>
-                      <td className="num text-right text-[var(--color-accent)]">
-                        {row.stage5_efsa_Guideline_adherence_pct}%
-                      </td>
-                      <td className="num text-right">{row.barrier_price_pct}%</td>
-                      <td className="num text-right">{row.barrier_clean_label_distrust_pct}%</td>
-                      <td className="num text-right">{row.price_elasticity_healthy}</td>
-                      <td className="num text-right text-[var(--color-accent)]">{row.price_elasticity_plant_meat}</td>
-                      <td className="num text-right">
-                        {row.optimal_lag_months}m (r={row.search_to_purchase_corr_r})
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+        <div className="overflow-x-auto">
+          <table className="almanac-table">
+            <thead>
+              <tr>
+                <th>Jurisdiction</th>
+                <th className="text-right">Stated intent</th>
+                <th className="text-right">Actual adherence</th>
+                <th className="text-right">Price barrier</th>
+                <th className="text-right">Clean-label distrust</th>
+                <th className="text-right">Healthy ε (own-price)</th>
+                <th className="text-right">Plant-meat ε</th>
+                <th className="text-right">Search→Retail lag</th>
+              </tr>
+            </thead>
+            <tbody>
+              {pulseData.country_behavior_profiles.map((row) => {
+                const isSelected = row.country_code === activeCountry;
+                return (
+                  <tr
+                    key={row.country_code}
+                    onClick={() => handleCountryChange(row.country_code)}
+                    className={`cursor-pointer ${
+                      isSelected ? 'bg-[var(--color-paper-2)] font-semibold' : 'hover:bg-[var(--color-paper-2)]'
+                    }`}
+                  >
+                    <td className="font-semibold text-[var(--color-ink)]">
+                      [{row.country_code}] {row.country_name}
+                    </td>
+                    <td className="num text-right">{row.stage2_stated_sustainability_intent_pct}%</td>
+                    <td className="num text-right text-[var(--color-accent)]">
+                      {row.stage5_efsa_Guideline_adherence_pct}%
+                    </td>
+                    <td className="num text-right">{row.barrier_price_pct}%</td>
+                    <td className="num text-right">{row.barrier_clean_label_distrust_pct}%</td>
+                    <td className="num text-right">{row.price_elasticity_healthy}</td>
+                    <td className="num text-right text-[var(--color-accent)]">{row.price_elasticity_plant_meat}</td>
+                    <td className="num text-right">
+                      {row.optimal_lag_months}m (r={row.search_to_purchase_corr_r})
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
         </div>
       </div>
 
@@ -1254,268 +1015,13 @@ x_feed  = Fetcher.get('https://news.google.com/rss/search?q=site:x.com+("ultra-p
         )}
       </div>
 
-      {/* Row 4: Qualigeo (qualigeo.eu) & EUIPO GIview (tmdn.org/giview) Geographical Indications & Heritage Terroir Lab */}
-      {pulseData.gi_terroir_records && pulseData.gi_country_summary && (
-        <div className="space-y-5">
-          <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
-            <div className="xl:col-span-5 almanac-sheet p-5">
-              <div className="pb-2.5 mb-3 rule-firm">
-                <h3 className="text-base font-semibold flex items-center gap-2">
-                  <Award className="w-4 h-4" />
-                  Plate III-E. Qualigeo & EUIPO GIview terroir composition vs. diet adherence
-                </h3>
-                <p className="almanac-label">
-                  Contrasts Plant-Origin GIs (Class 1.5 Olive Oils & Class 1.6 Pulses/Produce) against Animal-Origin GIs
-                  (Class 1.1–1.3) and their sub-national correlation (r) with Mediterranean/EAT-Lancet adherence.
-                </p>
-              </div>
-              <div className="h-76 w-full">
-                <ReactECharts option={giCountryChartOption} style={{ height: '100%', width: '100%' }} notMerge={true} />
-              </div>
-            </div>
-
-            <div className="xl:col-span-7 almanac-sheet p-5">
-              <div className="pb-2.5 mb-3 rule-firm">
-                <h3 className="text-base font-semibold flex items-center gap-2">
-                  <Globe className="w-4 h-4" />
-                  National Geographical Indication (PDO / PGI / TSG) heritage & cultural protein anchors
-                </h3>
-                <p className="almanac-label">
-                  Plant-based GIs provide culturally prestigious, zero-NOVA-4 whole-food protein alternatives to
-                  extruded meat analogues.
-                </p>
-              </div>
-              <div className="overflow-x-auto">
-                <table className="almanac-table">
-                  <thead>
-                    <tr>
-                      <th>Jurisdiction</th>
-                      <th className="text-right">Total GIs</th>
-                      <th className="text-right">Food GIs</th>
-                      <th className="text-right">Wine / Spirit</th>
-                      <th className="text-right">Plant & oil share</th>
-                      <th className="text-right">GI turnover</th>
-                      <th className="text-right">NUTS2 diet r</th>
-                      <th>Flagship plant-protein / Mediterranean GI</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {pulseData.gi_country_summary.map((gs) => (
-                      <tr
-                        key={gs.country_code}
-                        onClick={() => handleCountryChange(gs.country_code)}
-                        className="cursor-pointer hover:bg-[var(--color-paper-2)]"
-                      >
-                        <td className="font-semibold text-[var(--color-ink)]">
-                          [{gs.country_code}] {gs.country_name}
-                        </td>
-                        <td className="num text-right font-semibold">
-                          {(gs.total_all_gis || gs.total_registered_food_gis).toLocaleString()}
-                        </td>
-                        <td className="num text-right">{gs.total_registered_food_gis.toLocaleString()}</td>
-                        <td className="num text-right text-xs">
-                          {(gs.wine_gis_count || 0).toLocaleString()} / {(gs.spirit_gis_count || 0).toLocaleString()}
-                        </td>
-                        <td className="num text-right font-semibold text-[var(--color-accent)]">
-                          {gs.plant_gi_share_pct}%
-                        </td>
-                        <td className="num text-right">€{gs.gi_turnover_eur_billion}B</td>
-                        <td className="num text-right">r = {gs.nuts2_gi_diet_adherence_corr_r}</td>
-                        <td className="text-xs">{gs.flagship_plant_gi}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-
-          {/* Full Qualigeo (3,692) + EUIPO GIview (6,029) Unified Product Registry Table (6,845 Total GIs) */}
-          <div className="almanac-sheet p-5">
-            <div className="flex flex-wrap items-center justify-between gap-3 pb-2.5 mb-3 rule-firm">
-              <div>
-                <h3 className="text-base font-semibold flex flex-wrap items-center gap-2">
-                  <Award className="w-4 h-4" />
-                  Unified EUIPO GIview (6,029) &amp; Qualigeo (3,692) Registry —{' '}
-                  {filteredGIRecords.length.toLocaleString()} shown of{' '}
-                  {(pulseData.gi_terroir_records.length || 6845).toLocaleString()} total GIs (3,037 Food)
-                  <DataNatureBadge nature="Observed" label="EUIPO GIview Union Register" />
-                  <DataNatureBadge nature="Estimated" label="Category-Matched LCA Proxies" />
-                </h3>
-                <p className="almanac-label">
-                  Official registration identifiers from the EUIPO GIview Union Register (EU Open Data); environmental
-                  (CO₂, water, land) and nutritional attributes are category-matched FoodEx2/Agribalyse proxies
-                  (Estimated). Defaults to Agro-Foodstuffs (<code>FOOD</code>: 3,037 records) to avoid mixing Wine
-                  (3,198), Spirits (499) &amp; Craft (111) into dietary denominators; switch sector filter to browse all
-                  6,845 records.
-                </p>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2">
-                <input
-                  type="text"
-                  value={giSearch}
-                  onChange={(e) => {
-                    setGiSearch(e.target.value);
-                    setGiPage(1);
-                  }}
-                  placeholder="Search 6,845 GIs (name, country, DOP)..."
-                  className="almanac-input text-xs w-56"
-                />
-                <select
-                  value={giSectorFilter}
-                  onChange={(e) => {
-                    setGiSectorFilter(e.target.value);
-                    setGiPage(1);
-                  }}
-                  className="almanac-select"
-                >
-                  <option value="ALL">All sectors (6,845 GIs)</option>
-                  <option value="FOOD">Agro-Foodstuffs (FOOD)</option>
-                  <option value="WINE">Wines & Viticulture (WINE)</option>
-                  <option value="SPIRIT">Spirit Drinks (SPIRIT)</option>
-                  <option value="CRAFT_AND_INDUSTRIAL">Craft & Industrial</option>
-                </select>
-                <select
-                  value={giSchemeFilter}
-                  onChange={(e) => {
-                    setGiSchemeFilter(e.target.value);
-                    setGiPage(1);
-                  }}
-                  className="almanac-select"
-                >
-                  <option value="ALL">All schemes (PDO / PGI / TSG / GI)</option>
-                  <option value="PDO">PDO / DOP</option>
-                  <option value="PGI">PGI / IGP</option>
-                  <option value="TSG">TSG / STG</option>
-                  <option value="GI">GI (Spirits & International)</option>
-                </select>
-                <select
-                  value={giClassFilter}
-                  onChange={(e) => {
-                    setGiClassFilter(e.target.value);
-                    setGiPage(1);
-                  }}
-                  className="almanac-select"
-                >
-                  <option value="ALL">All EU GI classes</option>
-                  <option value="Class 1.6 Pulses & Legumes (Plant Protein)">
-                    Class 1.6 Pulses & Legumes (Plant Protein)
-                  </option>
-                  <option value="Class 1.5 Extra-Virgin Olive Oils & Fats">
-                    Class 1.5 Extra-Virgin Olive Oils & Fats
-                  </option>
-                  <option value="Class 1.6 Fruits, Vegetables, Nuts & Botanicals">
-                    Class 1.6 Fruits, Vegetables, Nuts & Botanicals
-                  </option>
-                  <option value="Class 1.6 & 2.3 Heritage Grains, Bread & Pasta">
-                    Class 1.6 & 2.3 Heritage Grains, Bread & Pasta
-                  </option>
-                  <option value="Class 1.3 Traditional Cheeses">Class 1.3 Traditional Cheeses</option>
-                  <option value="Class 1.1 & 1.2 Fresh & Cured Meats">Class 1.1 & 1.2 Fresh & Cured Meats</option>
-                  <option value="Class 1.7 Sustainable Fishery & Aquaculture">
-                    Class 1.7 Sustainable Fishery & Aquaculture
-                  </option>
-                  <option value="Wine & Viticulture GIs (PDO / PGI)">Wine & Viticulture GIs (PDO / PGI)</option>
-                  <option value="Spirit Drinks & Distilled GIs">Spirit Drinks & Distilled GIs</option>
-                </select>
-              </div>
-            </div>
-
-            {/* Pagination bar for browsing all 6,845 records */}
-            <div className="flex flex-wrap items-center justify-between gap-2 pb-2 mb-2 text-xs font-mono-num text-[var(--color-muted)]">
-              <span>
-                Showing records {((giPage - 1) * 100 + 1).toLocaleString()}–
-                {Math.min(giPage * 100, filteredGIRecords.length).toLocaleString()} of{' '}
-                {filteredGIRecords.length.toLocaleString()} matching GIs (all 6,845 queryable in DuckDB SQL Workbench)
-              </span>
-              <div className="flex items-center gap-1.5">
-                <button
-                  onClick={() => setGiPage((p) => Math.max(1, p - 1))}
-                  disabled={giPage <= 1}
-                  className="almanac-btn px-2 py-0.5 disabled:opacity-40"
-                >
-                  ← Prev 100
-                </button>
-                <span className="px-2">
-                  Page {giPage} / {Math.max(1, Math.ceil(filteredGIRecords.length / 100))}
-                </span>
-                <button
-                  onClick={() =>
-                    setGiPage((p) => Math.min(Math.max(1, Math.ceil(filteredGIRecords.length / 100)), p + 1))
-                  }
-                  disabled={giPage >= Math.ceil(filteredGIRecords.length / 100)}
-                  className="almanac-btn px-2 py-0.5 disabled:opacity-40"
-                >
-                  Next 100 →
-                </button>
-              </div>
-            </div>
-
-            <div className="overflow-x-auto max-h-96">
-              <table className="almanac-table">
-                <thead>
-                  <tr>
-                    <th>Protected name (GIview / Qualigeo)</th>
-                    <th>Country</th>
-                    <th>Sector</th>
-                    <th>Scheme</th>
-                    <th>EU GI class & dietary role</th>
-                    <th className="text-right">NOVA</th>
-                    <th className="text-right">Carbon (est. proxy kg/kg)</th>
-                    <th className="text-right">Water (est. proxy L/kg)</th>
-                    <th>Source & disciplinare</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filteredGIRecords.slice((giPage - 1) * 100, giPage * 100).map((gi) => (
-                    <tr key={gi.gi_id}>
-                      <td>
-                        <div className="flex items-center gap-2">
-                          <a
-                            href={gi.source_url}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="font-semibold text-[var(--color-ink)] hover:text-[var(--color-accent)] hover:underline inline-flex items-center gap-1"
-                          >
-                            {gi.product_name}
-                            <ExternalLink className="w-3 h-3 shrink-0" />
-                          </a>
-                          {gi.qualigeo_url && gi.giview_url && gi.source_url !== gi.giview_url && (
-                            <a
-                              href={gi.giview_url}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="text-[10px] font-mono-num px-1 py-0.5 almanac-well hover:underline"
-                              title="Open official EUIPO GIview dossier"
-                            >
-                              GIview
-                            </a>
-                          )}
-                        </div>
-                      </td>
-                      <td className="num font-semibold">{gi.country_code}</td>
-                      <td className="text-xs font-mono-num">{gi.product_sector || 'FOOD'}</td>
-                      <td>
-                        <span className="px-1.5 py-0.5 almanac-well font-mono-num text-[11px] font-semibold text-[var(--color-accent)]">
-                          {gi.gi_scheme}
-                        </span>
-                      </td>
-                      <td className="text-xs">{gi.eu_class}</td>
-                      <td className="num text-right">NOVA {gi.nova_group}</td>
-                      <td className="num text-right font-semibold">{gi.co2_kg_per_kg}</td>
-                      <td className="num text-right">{gi.water_L_per_kg.toLocaleString()}</td>
-                      <td className="text-xs text-[var(--color-muted)] max-w-xs truncate" title={gi.disciplinare_note}>
-                        {gi.disciplinare_note}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      )}
+      {/* Geographical Indications (PDO / PGI / TSG) consolidated into Section I & Section IV to avoid repetition */}
+      <div className="almanac-well px-4 py-2.5 text-xs text-[var(--color-muted)] flex flex-wrap items-center justify-between gap-2">
+        <span>
+          <strong>GI Terroir Anchor Cross-Reference:</strong> The 6,845 EUIPO GIview &amp; Qualigeo records and 50,763 statutory municipalities
+          are consolidated in <strong>Section I (Plate I)</strong> &amp; <strong>Section IV (Full Cartography)</strong> to keep Section III strictly non-redundant.
+        </span>
+      </div>
 
       {/* Plate III-G: Open-Government Empirical Consumer Behavior (MAPA Channels & Lifecycles, Eurostat EHIS, ISTAT, DEFRA) */}
       <ConsumerRealBehaviorPlate selectedCountry={activeCountry} />

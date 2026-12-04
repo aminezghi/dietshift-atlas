@@ -8,7 +8,7 @@ import {
   Trash2,
   Users2,
 } from 'lucide-react';
-import { fetchConsumerBehaviorDeepAtlas } from '../services/dataProvider';
+import { fetchConsumerBehaviorDeepAtlas, fetchConsumerBigDataTrends } from '../services/dataProvider';
 import { DataNatureBadge } from './DataNatureBadge';
 import { downloadCsvContent, downloadJsonPayload, serializeCsvTable } from '../utils/exportDownload';
 
@@ -72,6 +72,40 @@ interface UkDecileRow {
   fish_kg_yr?: number;
 }
 
+interface EhisIncomeRow {
+  country_code: string;
+  country_name: string;
+  year: number;
+  total_pct?: number;
+  qu1_pct?: number;
+  qu3_pct?: number;
+  qu5_pct?: number;
+  q5_minus_q1_gap_pts?: number;
+}
+
+interface EhisUrbanRow {
+  country_code: string;
+  country_name: string;
+  year: number;
+  total_pct?: number;
+  cities_deg1_pct?: number;
+  towns_deg2_pct?: number;
+  rural_deg3_pct?: number;
+  city_minus_rural_gap_pts?: number;
+}
+
+interface EhisBmiRow {
+  country_code: string;
+  country_name: string;
+  year: number;
+  obesity_total_pct?: number;
+  obesity_ed0_2_pct?: number;
+  obesity_ed3_4_pct?: number;
+  obesity_ed5_8_pct?: number;
+  pre_obese_pct?: number;
+  ed0_minus_ed5_obesity_gap_pts?: number | null;
+}
+
 interface DeepAtlasBundle {
   metadata: {
     title: string;
@@ -84,6 +118,12 @@ interface DeepAtlasBundle {
   eurostat_food_waste_latest: FoodWasteRow[];
   istat_national_habit_trends: IstatTrendRow[];
   uk_defra_income_deciles: UkDecileRow[];
+}
+
+interface BigDataEhisSlice {
+  eurostat_ehis_income_2019?: EhisIncomeRow[];
+  eurostat_ehis_urban_2019?: EhisUrbanRow[];
+  eurostat_ehis_bmi_2019?: EhisBmiRow[];
 }
 
 const FOOD_CATEGORIES = [
@@ -100,7 +140,9 @@ const FOOD_CATEGORIES = [
 
 export function ConsumerRealBehaviorPlate({ selectedCountry }: { selectedCountry: string }) {
   const [data, setData] = useState<DeepAtlasBundle | null>(null);
+  const [ehisExtra, setEhisExtra] = useState<BigDataEhisSlice | null>(null);
   const [tab, setTab] = useState<'channels' | 'lifecycle' | 'education' | 'habits_waste'>('channels');
+  const [ehisSubMode, setEhisSubMode] = useState<'education' | 'income' | 'urban' | 'bmi'>('education');
   const [channelCat, setChannelCat] = useState<string>('Organic Food Total (Eco)');
   const [lifecycleDim, setLifecycleDim] = useState<'household_lifecycle' | 'buyer_age' | 'socioeconomic_class' | 'urbanicity'>(
     'household_lifecycle'
@@ -109,13 +151,15 @@ export function ConsumerRealBehaviorPlate({ selectedCountry }: { selectedCountry
 
   useEffect(() => {
     let cancelled = false;
-    fetchConsumerBehaviorDeepAtlas<DeepAtlasBundle>()
-      .then((res) => {
-        if (!cancelled) setData(res);
-      })
-      .catch(() => {
-        // Non-blocking enrichment: stay quiet when optional deep bundle is absent in minimal test fixtures
-      });
+    Promise.all([
+      fetchConsumerBehaviorDeepAtlas<DeepAtlasBundle>().catch(() => null),
+      fetchConsumerBigDataTrends<BigDataEhisSlice>().catch(() => null),
+    ]).then(([res, extra]) => {
+      if (!cancelled) {
+        if (res) setData(res);
+        if (extra) setEhisExtra(extra);
+      }
+    });
     return () => {
       cancelled = true;
     };
@@ -294,7 +338,7 @@ export function ConsumerRealBehaviorPlate({ selectedCountry }: { selectedCountry
     };
   }, [data]);
 
-  // 3. Eurostat EHIS Education Gradient Chart (5+ daily portions ED0-2 vs ED5-8)
+  // 3. Eurostat EHIS 4-Way Equity Chart (Education, Income Quintiles, Urbanisation, Adult Obesity BMI>=30)
   const ehisSorted = useMemo(() => {
     if (!data) return [];
     return [...data.eurostat_ehis_education_2019].sort(
@@ -303,8 +347,7 @@ export function ConsumerRealBehaviorPlate({ selectedCountry }: { selectedCountry
   }, [data]);
 
   const ehisChartOption = useMemo(() => {
-    const top18 = ehisSorted.slice(0, 18);
-    return {
+    const baseOpts = {
       backgroundColor: 'transparent',
       tooltip: {
         trigger: 'axis',
@@ -320,9 +363,92 @@ export function ConsumerRealBehaviorPlate({ selectedCountry }: { selectedCountry
         textStyle: { color: '#111827', fontSize: 10, fontFamily: 'IBM Plex Mono, monospace' },
       },
       grid: { top: 48, right: 20, bottom: 38, left: 56 },
+    };
+
+    if (ehisSubMode === 'income' && ehisExtra?.eurostat_ehis_income_2019?.length) {
+      const top18 = ehisExtra.eurostat_ehis_income_2019.slice(0, 18);
+      return {
+        ...baseOpts,
+        xAxis: {
+          type: 'category',
+          data: top18.map((r) => (r.country_code === selectedCountry ? `★${r.country_code}` : r.country_code)),
+          axisLabel: { color: '#111827', fontSize: 10, fontFamily: 'IBM Plex Mono, monospace', interval: 0 },
+        },
+        yAxis: {
+          type: 'value',
+          name: '5+ daily fruit & veg portions (%)',
+          nameLocation: 'middle',
+          nameGap: 38,
+          nameTextStyle: { color: '#3d4654', fontSize: 10, fontFamily: 'IBM Plex Mono, monospace' },
+          axisLabel: { color: '#3d4654', fontSize: 10, fontFamily: 'IBM Plex Mono, monospace', formatter: '{value}%' },
+          splitLine: { lineStyle: { color: '#aeb6c4' } },
+        },
+        series: [
+          { name: 'Q1 Poorest (%)', type: 'bar', barMaxWidth: 12, itemStyle: { color: '#8a1253' }, data: top18.map((r) => r.qu1_pct ?? 0) },
+          { name: 'Q3 Middle (%)', type: 'bar', barMaxWidth: 12, itemStyle: { color: '#6b7280' }, data: top18.map((r) => r.qu3_pct ?? 0) },
+          { name: 'Q5 Richest (%)', type: 'bar', barMaxWidth: 12, itemStyle: { color: '#2c6e6a' }, data: top18.map((r) => r.qu5_pct ?? 0) },
+        ],
+      };
+    }
+
+    if (ehisSubMode === 'urban' && ehisExtra?.eurostat_ehis_urban_2019?.length) {
+      const top18 = ehisExtra.eurostat_ehis_urban_2019.slice(0, 18);
+      return {
+        ...baseOpts,
+        xAxis: {
+          type: 'category',
+          data: top18.map((r) => (r.country_code === selectedCountry ? `★${r.country_code}` : r.country_code)),
+          axisLabel: { color: '#111827', fontSize: 10, fontFamily: 'IBM Plex Mono, monospace', interval: 0 },
+        },
+        yAxis: {
+          type: 'value',
+          name: '5+ daily fruit & veg portions (%)',
+          nameLocation: 'middle',
+          nameGap: 38,
+          nameTextStyle: { color: '#3d4654', fontSize: 10, fontFamily: 'IBM Plex Mono, monospace' },
+          axisLabel: { color: '#3d4654', fontSize: 10, fontFamily: 'IBM Plex Mono, monospace', formatter: '{value}%' },
+          splitLine: { lineStyle: { color: '#aeb6c4' } },
+        },
+        series: [
+          { name: 'Cities (DEG1 %)', type: 'bar', barMaxWidth: 12, itemStyle: { color: '#163d4a' }, data: top18.map((r) => r.cities_deg1_pct ?? 0) },
+          { name: 'Towns (DEG2 %)', type: 'bar', barMaxWidth: 12, itemStyle: { color: '#6b7280' }, data: top18.map((r) => r.towns_deg2_pct ?? 0) },
+          { name: 'Rural Areas (DEG3 %)', type: 'bar', barMaxWidth: 12, itemStyle: { color: '#9c5716' }, data: top18.map((r) => r.rural_deg3_pct ?? 0) },
+        ],
+      };
+    }
+
+    if (ehisSubMode === 'bmi' && ehisExtra?.eurostat_ehis_bmi_2019?.length) {
+      const top18 = ehisExtra.eurostat_ehis_bmi_2019.slice(0, 18);
+      return {
+        ...baseOpts,
+        xAxis: {
+          type: 'category',
+          data: top18.map((r) => (r.country_code === selectedCountry ? `★${r.country_code}` : r.country_code)),
+          axisLabel: { color: '#111827', fontSize: 10, fontFamily: 'IBM Plex Mono, monospace', interval: 0 },
+        },
+        yAxis: {
+          type: 'value',
+          name: 'Adult Obesity BMI >= 30 (%)',
+          nameLocation: 'middle',
+          nameGap: 38,
+          nameTextStyle: { color: '#3d4654', fontSize: 10, fontFamily: 'IBM Plex Mono, monospace' },
+          axisLabel: { color: '#3d4654', fontSize: 10, fontFamily: 'IBM Plex Mono, monospace', formatter: '{value}%' },
+          splitLine: { lineStyle: { color: '#aeb6c4' } },
+        },
+        series: [
+          { name: 'Lower Secondary (ED0-2)', type: 'bar', barMaxWidth: 12, itemStyle: { color: '#8a1253' }, data: top18.map((r) => r.obesity_ed0_2_pct ?? 0) },
+          { name: 'Upper Secondary (ED3-4)', type: 'bar', barMaxWidth: 12, itemStyle: { color: '#6b7280' }, data: top18.map((r) => r.obesity_ed3_4_pct ?? 0) },
+          { name: 'Tertiary (ED5-8)', type: 'bar', barMaxWidth: 12, itemStyle: { color: '#2c6e6a' }, data: top18.map((r) => r.obesity_ed5_8_pct ?? 0) },
+        ],
+      };
+    }
+
+    const top18 = ehisSorted.slice(0, 18);
+    return {
+      ...baseOpts,
       xAxis: {
         type: 'category',
-        data: top18.map((r) => r.country_code),
+        data: top18.map((r) => (r.country_code === selectedCountry ? `★${r.country_code}` : r.country_code)),
         axisLabel: { color: '#111827', fontSize: 10, fontFamily: 'IBM Plex Mono, monospace', interval: 0 },
       },
       yAxis: {
@@ -358,7 +484,7 @@ export function ConsumerRealBehaviorPlate({ selectedCountry }: { selectedCountry
         },
       ],
     };
-  }, [ehisSorted]);
+  }, [ehisSorted, ehisSubMode, ehisExtra, selectedCountry]);
 
   // 4. ISTAT Italy 2018-2025 Longitudinal Habits & Eurostat Household Food Waste
   const istatHabitChartOption = useMemo(() => {
@@ -386,7 +512,12 @@ export function ConsumerRealBehaviorPlate({ selectedCountry }: { selectedCountry
         color: '#4f46e5',
       },
       {
-        name: 'Adult obesity BMI >= 30',
+        name: 'Adult overweight BMI 25–29',
+        key: 'Adult Overweight (%)::Total Adults >= 18',
+        color: '#9c5716',
+      },
+      {
+        name: 'Adult obesity BMI >= 30 (THV)',
         key: 'Adult Obesity BMI >= 30 (%)::Total Adults >= 18',
         color: '#8a1253',
       },
@@ -434,7 +565,12 @@ export function ConsumerRealBehaviorPlate({ selectedCountry }: { selectedCountry
 
   const wasteChartOption = useMemo(() => {
     if (!data) return {};
-    const top16 = data.eurostat_food_waste_latest.filter((r) => r.households_kg_capita !== undefined).slice(0, 16);
+    const valid = data.eurostat_food_waste_latest.filter((r) => r.households_kg_capita !== undefined);
+    const top18 = valid.slice(0, 18);
+    if (selectedCountry && !top18.some((r) => r.country_code === selectedCountry)) {
+      const match = valid.find((r) => r.country_code === selectedCountry);
+      if (match) top18.splice(top18.length - 1, 1, match);
+    }
     return {
       backgroundColor: 'transparent',
       tooltip: {
@@ -452,7 +588,7 @@ export function ConsumerRealBehaviorPlate({ selectedCountry }: { selectedCountry
       grid: { top: 44, right: 20, bottom: 38, left: 56 },
       xAxis: {
         type: 'category',
-        data: top16.map((r) => r.country_code),
+        data: top18.map((r) => (r.country_code === selectedCountry ? `★${r.country_code}` : r.country_code)),
         axisLabel: { color: '#111827', fontSize: 10, fontFamily: 'IBM Plex Mono, monospace', interval: 0 },
       },
       yAxis: {
@@ -470,18 +606,18 @@ export function ConsumerRealBehaviorPlate({ selectedCountry }: { selectedCountry
           type: 'bar',
           barMaxWidth: 14,
           itemStyle: { color: '#8a1253' },
-          data: top16.map((r) => r.households_kg_capita ?? 0),
+          data: top18.map((r) => r.households_kg_capita ?? 0),
         },
         {
           name: 'Restaurants & Catering',
           type: 'bar',
           barMaxWidth: 14,
           itemStyle: { color: '#0d9488' },
-          data: top16.map((r) => r.restaurants_kg_capita ?? 0),
+          data: top18.map((r) => r.restaurants_kg_capita ?? 0),
         },
       ],
     };
-  }, [data]);
+  }, [data, selectedCountry]);
 
   const handleExportCsv = () => {
     if (!data) return;
@@ -562,7 +698,7 @@ export function ConsumerRealBehaviorPlate({ selectedCountry }: { selectedCountry
         {[
           { id: 'channels', label: '1. Retail Shopping Channels (MAPA)', icon: ShoppingBag },
           { id: 'lifecycle', label: '2. Lifecycle, Age & Income (MAPA + DEFRA)', icon: Users2 },
-          { id: 'education', label: '3. Education-to-Diet Gap (EHIS 25 EU)', icon: GraduationCap },
+          { id: 'education', label: '3. Diet & BMI Equity (Eurostat EHIS)', icon: GraduationCap },
           { id: 'habits_waste', label: '4. Longitudinal Habits (ISTAT) & Food Waste', icon: Trash2 },
         ].map((t) => {
           const Icon = t.icon;
@@ -687,12 +823,34 @@ export function ConsumerRealBehaviorPlate({ selectedCountry }: { selectedCountry
         </div>
       )}
 
-      {/* TAB 3: EDUCATION GRADIENT */}
+      {/* TAB 3: UNIFIED EUROSTAT EHIS DIET & BMI EQUITY */}
       {tab === 'education' && (
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
           <div className="xl:col-span-7 almanac-well p-4">
-            <div className="pb-2 mb-2 rule-firm">
-              <h4 className="text-xs font-semibold">WHO 5+ Daily Fruit &amp; Vegetable Adherence by Education Level (Eurostat EHIS)</h4>
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-2 mb-2 rule-firm">
+              <h4 className="text-xs font-semibold">
+                {ehisSubMode === 'education' && 'WHO 5+ Daily Fruit & Veg Adherence by Education (EHIS hlth_ehis_fv3e)'}
+                {ehisSubMode === 'income' && 'WHO 5+ Daily Fruit & Veg by Income Quintile (EHIS hlth_ehis_fv3i)'}
+                {ehisSubMode === 'urban' && 'WHO 5+ Daily Fruit & Veg by Urbanisation (EHIS hlth_ehis_fv3u)'}
+                {ehisSubMode === 'bmi' && 'Adult Obesity Prevalence BMI >= 30% by Education (EHIS hlth_ehis_bm1e)'}
+              </h4>
+              <select
+                aria-label="Eurostat EHIS equity dimension"
+                value={ehisSubMode}
+                onChange={(e) => setEhisSubMode(e.target.value as typeof ehisSubMode)}
+                className="almanac-select text-xs"
+              >
+                <option value="education">Education Gradient (ED5-8 vs ED0-2 Fruit & Veg)</option>
+                {ehisExtra?.eurostat_ehis_income_2019?.length ? (
+                  <option value="income">Income Quintile Gap (Q5 Richest vs Q1 Poorest)</option>
+                ) : null}
+                {ehisExtra?.eurostat_ehis_urban_2019?.length ? (
+                  <option value="urban">Degree of Urbanisation (Cities vs Rural)</option>
+                ) : null}
+                {ehisExtra?.eurostat_ehis_bmi_2019?.length ? (
+                  <option value="bmi">Adult Obesity BMI &gt;= 30% by Education</option>
+                ) : null}
+              </select>
             </div>
             <div className="h-80 w-full">
               <ReactECharts option={ehisChartOption} style={{ height: '100%', width: '100%' }} notMerge={true} />
@@ -701,33 +859,116 @@ export function ConsumerRealBehaviorPlate({ selectedCountry }: { selectedCountry
 
           <div className="xl:col-span-5 almanac-well p-4">
             <div className="pb-2 mb-2 rule-firm">
-              <h4 className="text-xs font-semibold">Education Equity Gap ({ehisSorted.length} Jurisdictions)</h4>
+              <h4 className="text-xs font-semibold">
+                {ehisSubMode === 'education' && `Education Equity Gap (${ehisSorted.length} Jurisdictions)`}
+                {ehisSubMode === 'income' &&
+                  `Income Quintile Equity Gap (${ehisExtra?.eurostat_ehis_income_2019?.length ?? 0} Jurisdictions)`}
+                {ehisSubMode === 'urban' &&
+                  `Urban–Rural Equity Gap (${ehisExtra?.eurostat_ehis_urban_2019?.length ?? 0} Jurisdictions)`}
+                {ehisSubMode === 'bmi' &&
+                  `Adult Obesity BMI >= 30% Equity (${ehisExtra?.eurostat_ehis_bmi_2019?.length ?? 0} Jurisdictions)`}
+              </h4>
             </div>
             <div className="overflow-x-auto max-h-80">
-              <table className="almanac-table">
-                <thead>
-                  <tr>
-                    <th>Country</th>
-                    <th className="text-right">ISCED 0–2 (Low)</th>
-                    <th className="text-right">ISCED 5–8 (Tertiary)</th>
-                    <th className="text-right">Equity Gap</th>
-                    <th className="text-right">0 Portions/Day</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {ehisSorted.map((r) => (
-                    <tr key={r.country_code}>
-                      <td className="font-mono-num font-bold">{r.country_code}</td>
-                      <td className="num text-right">{r.ge5_ed0_2_pct !== null ? `${r.ge5_ed0_2_pct}%` : '—'}</td>
-                      <td className="num text-right font-semibold">{r.ge5_ed5_8_pct !== null ? `${r.ge5_ed5_8_pct}%` : '—'}</td>
-                      <td className="num text-right font-semibold text-[var(--color-accent)]">
-                        {r.education_equity_gap_pts !== null ? `${r.education_equity_gap_pts > 0 ? '+' : ''}${r.education_equity_gap_pts} pts` : '—'}
-                      </td>
-                      <td className="num text-right">{r.zero_portions_total_pct !== null ? `${r.zero_portions_total_pct}%` : '—'}</td>
+              {ehisSubMode === 'income' && ehisExtra?.eurostat_ehis_income_2019 ? (
+                <table className="almanac-table">
+                  <thead>
+                    <tr>
+                      <th>Country</th>
+                      <th className="text-right">Q1 Poorest</th>
+                      <th className="text-right">Q5 Richest</th>
+                      <th className="text-right">Q5 - Q1 Gap</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {ehisExtra.eurostat_ehis_income_2019.map((r) => (
+                      <tr key={r.country_code} className={r.country_code === selectedCountry ? 'bg-[var(--color-accent)]/10 font-semibold' : ''}>
+                        <td className="font-mono-num font-bold">{r.country_code}</td>
+                        <td className="num text-right">{r.qu1_pct ?? '—'}%</td>
+                        <td className="num text-right font-semibold">{r.qu5_pct ?? '—'}%</td>
+                        <td className="num text-right font-semibold text-[var(--color-accent)]">
+                          {r.q5_minus_q1_gap_pts !== undefined ? `${r.q5_minus_q1_gap_pts >= 0 ? '+' : ''}${r.q5_minus_q1_gap_pts} pp` : '—'}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              ) : ehisSubMode === 'urban' && ehisExtra?.eurostat_ehis_urban_2019 ? (
+                <table className="almanac-table">
+                  <thead>
+                    <tr>
+                      <th>Country</th>
+                      <th className="text-right">Cities DEG1</th>
+                      <th className="text-right">Rural DEG3</th>
+                      <th className="text-right">City - Rural</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {ehisExtra.eurostat_ehis_urban_2019.map((r) => (
+                      <tr key={r.country_code} className={r.country_code === selectedCountry ? 'bg-[var(--color-accent)]/10 font-semibold' : ''}>
+                        <td className="font-mono-num font-bold">{r.country_code}</td>
+                        <td className="num text-right font-semibold">{r.cities_deg1_pct ?? '—'}%</td>
+                        <td className="num text-right">{r.rural_deg3_pct ?? '—'}%</td>
+                        <td className="num text-right font-semibold text-[#163d4a]">
+                          {r.city_minus_rural_gap_pts !== undefined ? `${r.city_minus_rural_gap_pts >= 0 ? '+' : ''}${r.city_minus_rural_gap_pts} pp` : '—'}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              ) : ehisSubMode === 'bmi' && ehisExtra?.eurostat_ehis_bmi_2019 ? (
+                <table className="almanac-table">
+                  <thead>
+                    <tr>
+                      <th>Country</th>
+                      <th className="text-right">Total &gt;=30</th>
+                      <th className="text-right">ED0-2 (Low)</th>
+                      <th className="text-right">ED5-8 (Tert)</th>
+                      <th className="text-right">ED0-2 - ED5-8</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {ehisExtra.eurostat_ehis_bmi_2019.map((r) => (
+                      <tr key={r.country_code} className={r.country_code === selectedCountry ? 'bg-[var(--color-accent)]/10 font-semibold' : ''}>
+                        <td className="font-mono-num font-bold">{r.country_code}</td>
+                        <td className="num text-right">{r.obesity_total_pct ?? '—'}%</td>
+                        <td className="num text-right font-semibold text-[#8a1253]">{r.obesity_ed0_2_pct ?? '—'}%</td>
+                        <td className="num text-right text-[#2c6e6a]">{r.obesity_ed5_8_pct ?? '—'}%</td>
+                        <td className="num text-right font-semibold">
+                          {r.ed0_minus_ed5_obesity_gap_pts !== null && r.ed0_minus_ed5_obesity_gap_pts !== undefined
+                            ? `${r.ed0_minus_ed5_obesity_gap_pts >= 0 ? '+' : ''}${r.ed0_minus_ed5_obesity_gap_pts} pp`
+                            : '—'}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              ) : (
+                <table className="almanac-table">
+                  <thead>
+                    <tr>
+                      <th>Country</th>
+                      <th className="text-right">ISCED 0–2 (Low)</th>
+                      <th className="text-right">ISCED 5–8 (Tertiary)</th>
+                      <th className="text-right">Equity Gap</th>
+                      <th className="text-right">0 Portions/Day</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {ehisSorted.map((r) => (
+                      <tr key={r.country_code} className={r.country_code === selectedCountry ? 'bg-[var(--color-accent)]/10 font-semibold' : ''}>
+                        <td className="font-mono-num font-bold">{r.country_code}</td>
+                        <td className="num text-right">{r.ge5_ed0_2_pct !== null ? `${r.ge5_ed0_2_pct}%` : '—'}</td>
+                        <td className="num text-right font-semibold">{r.ge5_ed5_8_pct !== null ? `${r.ge5_ed5_8_pct}%` : '—'}</td>
+                        <td className="num text-right font-semibold text-[var(--color-accent)]">
+                          {r.education_equity_gap_pts !== null ? `${r.education_equity_gap_pts > 0 ? '+' : ''}${r.education_equity_gap_pts} pts` : '—'}
+                        </td>
+                        <td className="num text-right">{r.zero_portions_total_pct !== null ? `${r.zero_portions_total_pct}%` : '—'}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
             </div>
           </div>
         </div>
@@ -735,29 +976,77 @@ export function ConsumerRealBehaviorPlate({ selectedCountry }: { selectedCountry
 
       {/* TAB 4: ISTAT LONGITUDINAL & FOOD WASTE */}
       {tab === 'habits_waste' && (
-        <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
-          <div className="xl:col-span-6 almanac-well p-4">
-            <div className="pb-2 mb-2 rule-firm">
-              <h4 className="text-xs font-semibold flex items-center gap-1.5">
-                <HeartPulse className="w-3.5 h-3.5 text-[var(--color-accent)]" />
-                ISTAT Italy Longitudinal Diet &amp; Obesity Trends (2018–2025)
-              </h4>
+        <div className="space-y-4">
+          <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
+            <div className="xl:col-span-6 almanac-well p-4">
+              <div className="pb-2 mb-2 rule-firm">
+                <h4 className="text-xs font-semibold flex items-center gap-1.5">
+                  <HeartPulse className="w-3.5 h-3.5 text-[var(--color-accent)]" />
+                  ISTAT Italy Longitudinal Diet, Overweight &amp; Obesity Trends (2018–2025)
+                </h4>
+              </div>
+              <div className="h-80 w-full">
+                <ReactECharts option={istatHabitChartOption} style={{ height: '100%', width: '100%' }} notMerge={true} />
+              </div>
             </div>
-            <div className="h-80 w-full">
-              <ReactECharts option={istatHabitChartOption} style={{ height: '100%', width: '100%' }} notMerge={true} />
+
+            <div className="xl:col-span-6 almanac-well p-4">
+              <div className="pb-2 mb-2 rule-firm">
+                <h4 className="text-xs font-semibold flex items-center gap-1.5">
+                  <Trash2 className="w-3.5 h-3.5 text-[var(--color-accent)]" />
+                  Household vs. Catering Food Waste (Eurostat env_wasfw, kg/capita/yr)
+                </h4>
+                {(() => {
+                  const focusWaste =
+                    data.eurostat_food_waste_latest.find((w) => w.country_code === selectedCountry) ||
+                    data.eurostat_food_waste_latest.find((w) => w.country_code === 'IT');
+                  if (!focusWaste) return null;
+                  return (
+                    <p className="text-[11px] font-mono-num text-[var(--color-muted)] mt-0.5">
+                      {focusWaste.country_code} ({focusWaste.year}):{' '}
+                      <strong className="text-[var(--color-accent)]">{focusWaste.households_kg_capita ?? '—'} kg/cap</strong>{' '}
+                      Households ({focusWaste.household_share_pct ?? '—'}%) vs.{' '}
+                      <strong>{focusWaste.restaurants_kg_capita ?? '—'} kg/cap</strong> Restaurants &amp; Catering out of{' '}
+                      {focusWaste.total_kg_capita ?? '—'} kg/cap total.
+                    </p>
+                  );
+                })()}
+              </div>
+              <div className="h-80 w-full">
+                <ReactECharts option={wasteChartOption} style={{ height: '100%', width: '100%' }} notMerge={true} />
+              </div>
             </div>
           </div>
 
-          <div className="xl:col-span-6 almanac-well p-4">
-            <div className="pb-2 mb-2 rule-firm">
-              <h4 className="text-xs font-semibold flex items-center gap-1.5">
-                <Trash2 className="w-3.5 h-3.5 text-[var(--color-accent)]" />
-                Household vs. Catering Food Waste (Eurostat env_wasfw, kg/capita/yr)
-              </h4>
-            </div>
-            <div className="h-80 w-full">
-              <ReactECharts option={wasteChartOption} style={{ height: '100%', width: '100%' }} notMerge={true} />
-            </div>
+          <div className="overflow-x-auto max-h-56">
+            <table className="almanac-table">
+              <thead>
+                <tr>
+                  <th>EU State</th>
+                  <th className="text-right">Year</th>
+                  <th className="text-right">Households (kg/cap)</th>
+                  <th className="text-right">Restaurants &amp; Catering</th>
+                  <th className="text-right">Retail</th>
+                  <th className="text-right">Total Waste</th>
+                  <th className="text-right">Household Share</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.eurostat_food_waste_latest.map((w) => (
+                  <tr key={w.country_code} className={w.country_code === selectedCountry ? 'bg-[var(--color-accent)]/10 font-semibold' : ''}>
+                    <td className="font-mono-num font-bold">{w.country_code}</td>
+                    <td className="num text-right">{w.year}</td>
+                    <td className="num text-right font-semibold text-[#8a1253]">{w.households_kg_capita ?? '—'}</td>
+                    <td className="num text-right text-[#0d9488]">{w.restaurants_kg_capita ?? '—'}</td>
+                    <td className="num text-right">{w.retail_kg_capita ?? '—'}</td>
+                    <td className="num text-right">{w.total_kg_capita ?? '—'}</td>
+                    <td className="num text-right font-semibold">
+                      {w.household_share_pct !== null ? `${w.household_share_pct}%` : '—'}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         </div>
       )}

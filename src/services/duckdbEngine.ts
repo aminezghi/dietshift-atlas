@@ -49,8 +49,11 @@ const VIEW_DEFINITIONS: Array<[string, string]> = [
   ['national_portals_catalog', 'parquet_national/national_portals_catalog.parquet'],
   ['mapa_spain_channels_lifecycle', 'parquet_national/mapa_spain_channels_lifecycle.parquet'],
   ['consumer_open_retail_telemetry', 'parquet_national/consumer_open_retail_telemetry.parquet'],
+  ['open_prices_eu_receipts', 'parquet_national/open_prices_eu_receipts.parquet'],
   ['consumer_wikimedia_monthly_trends', 'parquet_national/consumer_wikimedia_monthly_trends.parquet'],
   ['consumer_hicp_food_divergence', 'parquet_national/consumer_hicp_food_divergence.parquet'],
+  ['eurostat_ehis_diet_bmi_equity', 'parquet_national/eurostat_ehis_diet_bmi_equity.parquet'],
+  ['faostat_global_diet_panel', 'parquet_national/faostat_global_diet_panel.parquet'],
 ];
 
 const registeredViews = new Set<string>();

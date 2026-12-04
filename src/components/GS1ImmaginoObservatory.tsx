@@ -13,7 +13,7 @@ import {
   Globe2
 } from 'lucide-react';
 import { runDuckDBQuery } from '../services/duckdbEngine';
-import { fetchCachedJson } from '../services/dataProvider';
+import { fetchCachedJson, fetchConsumerBigDataTrends } from '../services/dataProvider';
 import { classifyResourceError, type ResourceDisclosure } from '../utils/resourceAvailability';
 import { DataNatureBadge } from './DataNatureBadge';
 import { NutritionComparisonPanel } from './NutritionComparisonPanel';
@@ -206,6 +206,26 @@ export const GS1ImmaginoObservatory: React.FC<GS1ImmaginoObservatoryProps> = ({
   const [bundle, setBundle] = useState<GS1Bundle | null>(null);
   const [panEuBundle, setPanEuBundle] = useState<PanEUCountry[]>([]);
   const [scraplingProducts, setScraplingProducts] = useState<ScraplingProduct[]>([]);
+  const [liveReceiptMeta, setLiveReceiptMeta] = useState<{
+    total_rows: number;
+    by_country: Array<{ country_code: string; sample_count: number; median_price_eur: number; discount_share_pct: number; organic_share_pct: number }>;
+    sample: Array<{
+      price_id: number;
+      date: string;
+      country_code: string;
+      city: string;
+      retailer_name: string;
+      product_code: string;
+      product_name: string;
+      price_eur: number;
+      price_is_discounted: boolean;
+      is_organic: boolean;
+      is_vegan: boolean;
+      primary_category: string;
+    }>;
+  } | null>(null);
+  const [receiptCountryFilter, setReceiptCountryFilter] = useState<string>('ALL');
+  const [receiptTagFilter, setReceiptTagFilter] = useState<'ALL' | 'organic' | 'vegan' | 'discounted'>('ALL');
   const [activeTab, setActiveTab] = useState<'metaprodotto' | 'push_pull' | 'fenomeni' | 'cross_border' | 'ecommerce' | 'agentic_planner' | 'scrapling_feed'>('metaprodotto');
   const [selectedCategory, setSelectedCategory] = useState<string>('Totale Metaprodotto Alimentare GS1');
   const [selectedThemeFilter, setSelectedThemeFilter] = useState<string>('ALL');
@@ -286,6 +306,44 @@ export const GS1ImmaginoObservatory: React.FC<GS1ImmaginoObservatoryProps> = ({
 
       setLoadDisclosures(nextDisclosures);
     });
+
+    fetchConsumerBigDataTrends<{
+      open_retail_telemetry?: {
+        open_prices_receipt_micro_summary?: {
+          total_rows: number;
+          by_country: Array<{ country_code: string; sample_count: number; median_price_eur: number; discount_share_pct: number; organic_share_pct: number }>;
+        };
+        open_prices_recent_receipts_sample?: Array<{
+          price_id: number;
+          date: string;
+          country_code: string;
+          city: string;
+          retailer_name: string;
+          product_code: string;
+          product_name: string;
+          price_eur: number;
+          price_is_discounted: boolean;
+          is_organic: boolean;
+          is_vegan: boolean;
+          primary_category: string;
+        }>;
+      };
+    }>({ forceRetry })
+      .then((res) => {
+        if (cancelled) return;
+        const sum = res?.open_retail_telemetry?.open_prices_receipt_micro_summary;
+        const samp = res?.open_retail_telemetry?.open_prices_recent_receipts_sample;
+        if (sum && Array.isArray(samp) && samp.length > 0) {
+          setLiveReceiptMeta({
+            total_rows: sum.total_rows,
+            by_country: sum.by_country,
+            sample: samp,
+          });
+        }
+      })
+      .catch(() => {
+        // Non-blocking Track A big-data enrichment
+      });
 
     return () => {
       cancelled = true;
@@ -1688,6 +1746,117 @@ export const GS1ImmaginoObservatory: React.FC<GS1ImmaginoObservatoryProps> = ({
               <span>Total references loaded: <b>{filteredScraplingProducts.length}</b> of {scraplingProducts.length}</span>
               <span>Scraped via engine: <b>D4Vinci Scrapling (Patchright + Stealthed Fetcher)</b></span>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Track A Live 5,000-Receipt Open Prices EU Big-Data Stream */}
+      {liveReceiptMeta && (
+        <div className="bg-[var(--color-sheet)] p-6 rounded-xl border border-[#d8dde6] shadow-sm space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#d8dde6] pb-3">
+            <div>
+              <h3 className="font-serif text-lg font-bold text-[#163d4a] flex items-center gap-2">
+                <Database className="w-4 h-4 text-[#8a1253]" />
+                Live European Supermarket Receipt Big-Data Stream ({liveReceiptMeta.total_rows.toLocaleString()} Open Prices EU Receipts · ODbL 1.0)
+                <DataNatureBadge nature="Observed" label="2025–2026 Crowdsourced Receipts" />
+              </h3>
+              <p className="text-xs font-sans text-stone-600 mt-0.5">
+                Showing named European EUR receipt observations sampled from all {liveReceiptMeta.total_rows.toLocaleString()} receipts archived in DuckDB (`open_prices_eu_receipts.parquet`, queryable in Section V).
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <select
+                value={receiptCountryFilter}
+                onChange={(e) => setReceiptCountryFilter(e.target.value)}
+                aria-label="Filter live receipts by country"
+                className="almanac-select text-xs"
+              >
+                <option value="ALL">All EU countries</option>
+                {liveReceiptMeta.by_country.map((c) => (
+                  <option key={c.country_code} value={c.country_code}>
+                    {c.country_code} ({c.sample_count.toLocaleString()} receipts · €{c.median_price_eur.toFixed(2)} med)
+                  </option>
+                ))}
+              </select>
+              <select
+                value={receiptTagFilter}
+                onChange={(e) => setReceiptTagFilter(e.target.value as typeof receiptTagFilter)}
+                aria-label="Filter live receipts by tag"
+                className="almanac-select text-xs"
+              >
+                <option value="ALL">All receipt items</option>
+                <option value="organic">Organic only</option>
+                <option value="vegan">Vegan only</option>
+                <option value="discounted">Discounted promos only</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-2 text-xs">
+            {liveReceiptMeta.by_country.slice(0, 6).map((c) => (
+              <div key={c.country_code} className="p-2 bg-white rounded border border-[#d8dde6]">
+                <div className="font-mono font-bold text-[#163d4a]">
+                  {c.country_code} · {c.sample_count.toLocaleString()} rows
+                </div>
+                <div className="text-[11px] font-mono text-stone-600">
+                  Median €{c.median_price_eur.toFixed(2)} · Disc {c.discount_share_pct}%
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="overflow-x-auto max-h-72 bg-white rounded-lg border border-[#d8dde6]">
+            <table className="w-full text-left text-xs font-sans border-collapse">
+              <thead>
+                <tr className="border-b border-[#d8dde6] bg-stone-50 text-stone-500 font-mono uppercase text-[10px]">
+                  <th className="py-2 px-3">Date</th>
+                  <th className="py-2 px-3">Country / City</th>
+                  <th className="py-2 px-3">Retailer</th>
+                  <th className="py-2 px-3">Product &amp; Barcode</th>
+                  <th className="py-2 px-3 text-right">Price (EUR)</th>
+                  <th className="py-2 px-3">Attributes</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#d8dde6]">
+                {liveReceiptMeta.sample
+                  .filter((r) => receiptCountryFilter === 'ALL' || r.country_code === receiptCountryFilter)
+                  .filter((r) =>
+                    receiptTagFilter === 'ALL'
+                      ? true
+                      : receiptTagFilter === 'organic'
+                        ? r.is_organic
+                        : receiptTagFilter === 'vegan'
+                          ? r.is_vegan
+                          : r.price_is_discounted
+                  )
+                  .slice(0, 80)
+                  .map((r) => (
+                    <tr key={r.price_id} className="hover:bg-stone-50/70">
+                      <td className="py-2 px-3 font-mono text-[11px] whitespace-nowrap">{r.date}</td>
+                      <td className="py-2 px-3 text-[11px]">
+                        <b>{r.country_code}</b> {r.city ? `· ${r.city}` : ''}
+                      </td>
+                      <td className="py-2 px-3 text-[11px] font-semibold text-[#163d4a]">{r.retailer_name}</td>
+                      <td className="py-2 px-3">
+                        <div className="font-semibold text-[var(--color-ink)]">{r.product_name}</div>
+                        <div className="text-[10px] font-mono text-stone-400">
+                          {r.product_code} · {r.primary_category}
+                        </div>
+                      </td>
+                      <td className="py-2 px-3 text-right font-mono font-bold text-[#8a1253]">
+                        €{r.price_eur.toFixed(2)}
+                      </td>
+                      <td className="py-2 px-3 text-[10px] font-mono space-x-1">
+                        {r.is_organic && <span className="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">Organic</span>}
+                        {r.is_vegan && <span className="px-1.5 py-0.5 rounded bg-teal-100 text-teal-800">Vegan</span>}
+                        {r.price_is_discounted && (
+                          <span className="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">Promo</span>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+              </tbody>
+            </table>
           </div>
         </div>
       )}

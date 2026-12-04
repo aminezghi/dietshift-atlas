@@ -276,7 +276,7 @@ def extract_eurostat_and_istat_slices() -> tuple[list[dict[str, Any]], list[dict
     for (cc, cat), (yr, val) in waste_latest.items():
         waste_by_cc[cc]["country_code"] = cc
         waste_by_cc[cc]["year"] = yr
-        if cat == "Households":
+        if cat in {"Households", "HH", "EP_HH"}:
             waste_by_cc[cc]["households_kg_capita"] = val
         elif cat == "Total food waste":
             waste_by_cc[cc]["total_kg_capita"] = val
@@ -284,6 +284,29 @@ def extract_eurostat_and_istat_slices() -> tuple[list[dict[str, Any]], list[dict
             waste_by_cc[cc]["restaurants_kg_capita"] = val
         elif cat == "Retail & distribution":
             waste_by_cc[cc]["retail_kg_capita"] = val
+
+    waste_timeseries: list[dict[str, Any]] = []
+    waste_by_cc_yr: dict[tuple[str, int], dict[str, Any]] = {}
+    for r in eur_rows:
+        if r["domain"] != "food_waste":
+            continue
+        key = (r["country_code"], int(r["year"]))
+        rec = waste_by_cc_yr.setdefault(key, {"country_code": r["country_code"], "year": int(r["year"])})
+        cat = r["category"]
+        if cat in {"Households", "HH", "EP_HH"}:
+            rec["households_kg_capita"] = r["value"]
+        elif cat == "Total food waste":
+            rec["total_kg_capita"] = r["value"]
+        elif cat == "Restaurants & food services":
+            rec["restaurants_kg_capita"] = r["value"]
+        elif cat == "Retail & distribution":
+            rec["retail_kg_capita"] = r["value"]
+    for rec in waste_by_cc_yr.values():
+        hh = rec.get("households_kg_capita")
+        tot = rec.get("total_kg_capita")
+        rec["household_share_pct"] = round((hh / tot) * 100.0, 1) if (hh is not None and tot) else None
+        waste_timeseries.append(rec)
+    waste_timeseries.sort(key=lambda x: (x["country_code"], x["year"]))
 
     waste_list: list[dict[str, Any]] = []
     for cc, obj in sorted(waste_by_cc.items()):
@@ -306,7 +329,7 @@ def extract_eurostat_and_istat_slices() -> tuple[list[dict[str, Any]], list[dict
         and (r["domain"] != "avq_bmi" or r["demographic_or_sector"] == "Total Adults >= 18")
     ]
 
-    return ehis_list, waste_list, istat_trends
+    return ehis_list, waste_list, waste_timeseries, istat_trends
 
 
 def _write_parquet(rows: list[dict[str, Any]], path: Path) -> None:
@@ -330,7 +353,7 @@ def main() -> None:
     channels, lifecycle, pq_rows = parse_mapa_channels_and_lifecycle()
     _write_parquet(pq_rows, OUT_PQ)
 
-    ehis_list, waste_list, istat_trends = extract_eurostat_and_istat_slices()
+    ehis_list, waste_list, waste_timeseries, istat_trends = extract_eurostat_and_istat_slices()
     nat_atlas = json.loads((DATA_DIR / "national_portals_atlas.json").read_text(encoding="utf-8"))
 
     deep_bundle = {
@@ -342,6 +365,7 @@ def main() -> None:
                 "mapa_lifecycle_records": len(lifecycle),
                 "eurostat_ehis_countries": len(ehis_list),
                 "eurostat_waste_countries": len(waste_list),
+                "eurostat_waste_timeseries_rows": len(waste_timeseries),
                 "istat_habit_trend_points": len(istat_trends),
                 "defra_income_deciles": len(nat_atlas.get("uk_defra_income_deciles", [])),
             },
@@ -350,6 +374,7 @@ def main() -> None:
         "mapa_lifecycle_2025": lifecycle,
         "eurostat_ehis_education_2019": ehis_list,
         "eurostat_food_waste_latest": waste_list,
+        "eurostat_food_waste_timeseries": waste_timeseries,
         "istat_national_habit_trends": istat_trends,
         "uk_defra_income_deciles": nat_atlas.get("uk_defra_income_deciles", []),
     }

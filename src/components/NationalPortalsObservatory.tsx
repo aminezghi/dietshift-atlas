@@ -354,68 +354,7 @@ export function NationalPortalsObservatory({ selectedCountry }: { selectedCountr
     };
   }, [atlas, istatHabitIndicator]);
 
-  const ukDecilesChartOption = useMemo(() => {
-    if (!atlas) return {};
-    const sorted = [...atlas.uk_defra_income_deciles].sort((a, b) => a.decile - b.decile);
-    return {
-      backgroundColor: 'transparent',
-      tooltip: {
-        trigger: 'axis',
-        backgroundColor: '#eaedf2',
-        borderColor: '#2d3643',
-        textStyle: { color: '#111827', fontFamily: 'IBM Plex Mono, monospace', fontSize: 11 },
-      },
-      legend: {
-        top: 0,
-        left: 'center',
-        itemGap: 14,
-        textStyle: { color: '#111827', fontSize: 10, fontFamily: 'IBM Plex Mono, monospace' },
-      },
-      grid: { top: 44, right: 24, bottom: 36, left: 54 },
-      xAxis: {
-        type: 'category',
-        data: sorted.map((d) => `Decile ${d.decile}`),
-        axisLabel: { color: '#111827', fontSize: 10, fontFamily: 'IBM Plex Mono, monospace' },
-      },
-      yAxis: {
-        type: 'value',
-        name: 'kg / person / yr (2024–25)',
-        nameLocation: 'middle',
-        nameGap: 38,
-        nameTextStyle: { color: '#3d4654', fontSize: 10, fontFamily: 'IBM Plex Mono, monospace' },
-        axisLabel: { color: '#3d4654', fontSize: 10, fontFamily: 'IBM Plex Mono, monospace' },
-        splitLine: { lineStyle: { color: '#aeb6c4' } },
-      },
-      series: [
-        {
-          name: 'Fresh & Proc. Vegetables',
-          type: 'line',
-          symbolSize: 6,
-          itemStyle: { color: '#0d9488' },
-          lineStyle: { width: 2.2, color: '#0d9488' },
-          data: sorted.map((d) => d.veg_kg_yr ?? null),
-        },
-        {
-          name: 'Fresh & Proc. Fruit',
-          type: 'line',
-          symbolSize: 6,
-          itemStyle: { color: '#163d4a' },
-          lineStyle: { width: 2.2, color: '#163d4a' },
-          data: sorted.map((d) => d.fruit_kg_yr ?? null),
-        },
-        {
-          name: 'Meat & Products',
-          type: 'line',
-          symbolSize: 6,
-          itemStyle: { color: '#8a1253' },
-          lineStyle: { width: 2.2, type: 'dashed', color: '#8a1253' },
-          data: sorted.map((d) => d.meat_kg_yr ?? null),
-        },
-      ],
-    };
-  }, [atlas]);
-
-  // 3. EU-27 Organic & Food Waste charts
+  // 2. Eurostat Organic Agricultural Share chart (DEFRA deciles & Eurostat Food Waste consolidated in Section III)
   const euOrganicChartOption = useMemo(() => {
     if (!atlas) return {};
     const top18 = [...atlas.europe_organic_share_latest]
@@ -452,67 +391,6 @@ export function NationalPortalsObservatory({ selectedCountry }: { selectedCountr
           barMaxWidth: 14,
           itemStyle: { color: '#0d9488' },
           data: top18.map((r) => r.value),
-        },
-      ],
-    };
-  }, [atlas]);
-
-  const euWasteChartOption = useMemo(() => {
-    if (!atlas) return {};
-    const hh = new Map<string, number>();
-    const tot = new Map<string, number>();
-    for (const r of atlas.europe_food_waste_latest) {
-      if (r.category === 'Households') hh.set(r.country_code, r.value);
-      if (r.category === 'Total food waste') tot.set(r.country_code, r.value);
-    }
-    const countries = Array.from(tot.keys())
-      .sort((a, b) => (tot.get(b) ?? 0) - (tot.get(a) ?? 0))
-      .slice(0, 16);
-
-    return {
-      backgroundColor: 'transparent',
-      tooltip: {
-        trigger: 'axis',
-        axisPointer: { type: 'shadow' },
-        backgroundColor: '#eaedf2',
-        borderColor: '#2d3643',
-        textStyle: { color: '#111827', fontFamily: 'IBM Plex Mono, monospace', fontSize: 11 },
-      },
-      legend: {
-        top: 0,
-        left: 'center',
-        itemGap: 14,
-        textStyle: { color: '#111827', fontSize: 10, fontFamily: 'IBM Plex Mono, monospace' },
-      },
-      grid: { top: 44, right: 24, bottom: 38, left: 56 },
-      xAxis: {
-        type: 'category',
-        data: countries,
-        axisLabel: { color: '#111827', fontSize: 10, fontFamily: 'IBM Plex Mono, monospace' },
-      },
-      yAxis: {
-        type: 'value',
-        name: 'kg / inhabitant / yr (Eurostat env_wasfw)',
-        nameLocation: 'middle',
-        nameGap: 40,
-        nameTextStyle: { color: '#3d4654', fontSize: 10, fontFamily: 'IBM Plex Mono, monospace' },
-        axisLabel: { color: '#3d4654', fontSize: 10, fontFamily: 'IBM Plex Mono, monospace' },
-        splitLine: { lineStyle: { color: '#aeb6c4' } },
-      },
-      series: [
-        {
-          name: 'Households',
-          type: 'bar',
-          barMaxWidth: 16,
-          itemStyle: { color: '#8a1253' },
-          data: countries.map((c) => hh.get(c) ?? null),
-        },
-        {
-          name: 'Total Supply Chain',
-          type: 'bar',
-          barMaxWidth: 16,
-          itemStyle: { color: '#163d4a' },
-          data: countries.map((c) => tot.get(c) ?? null),
         },
       ],
     };
@@ -815,27 +693,18 @@ export function NationalPortalsObservatory({ selectedCountry }: { selectedCountr
           </div>
 
           <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
-            {/* UK DEFRA Deciles */}
-            <div className="xl:col-span-6 almanac-sheet p-5">
-              <div className="pb-2.5 mb-3 rule-firm">
-                <h4 className="text-sm font-semibold">United Kingdom DEFRA Equivalised Income Deciles (2024–25)</h4>
-                <p className="almanac-label text-xs">
-                  Observed UK Family Food socioeconomic gradient: Decile 10 purchases {atlas.uk_defra_income_deciles[9]?.veg_kg_yr} kg veg vs.{' '}
-                  Decile 1 at {atlas.uk_defra_income_deciles[0]?.veg_kg_yr} kg veg/capita/yr.
-                </p>
-              </div>
-              <div className="h-72 w-full">
-                <ReactECharts option={ukDecilesChartOption} style={{ height: '100%', width: '100%' }} notMerge={true} />
-              </div>
-            </div>
-
-            {/* ISTAT National Accounts CP01 Food Expenditure */}
-            <div className="xl:col-span-6 almanac-sheet p-5">
-              <div className="pb-2.5 mb-3 rule-firm">
-                <h4 className="text-sm font-semibold">Italy ISTAT Household Food Expenditure &amp; BMI Indicators</h4>
-                <p className="almanac-label text-xs">
-                  COICOP 2018 National Accounts (CP01 EUR millions) + ISTAT AVQ obesity prevalence &amp; PDO/PGI active operator counts.
-                </p>
+            {/* ISTAT National Accounts CP01 Food Expenditure & Corrected BMI */}
+            <div className="xl:col-span-12 almanac-sheet p-5">
+              <div className="pb-2.5 mb-3 rule-firm flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h4 className="text-sm font-semibold">Italy ISTAT Household Food Expenditure &amp; Corrected BMI Indicators</h4>
+                  <p className="almanac-label text-xs">
+                    COICOP 2018 National Accounts (CP01 EUR millions) + ISTAT AVQ obesity prevalence (THV weighted adults &gt;= 18) &amp; PDO/PGI active operator counts.
+                  </p>
+                </div>
+                <span className="text-[11px] font-mono-num text-[var(--color-muted)]">
+                  UK DEFRA Income Deciles D1–D10 consolidated in Section III (Plate III-G Tab 2)
+                </span>
               </div>
               <div className="overflow-x-auto max-h-72">
                 <table className="almanac-table">
@@ -871,28 +740,21 @@ export function NationalPortalsObservatory({ selectedCountry }: { selectedCountr
         </div>
       )}
 
-      {/* TAB 3: EU-27 ORGANIC, FOOD WASTE & DIET ADHERENCE */}
+      {/* TAB 3: EU-27 ORGANIC PRODUCTION & NATIONAL SELF-SUFFICIENCY (Waste & EHIS Equity moved to Section III) */}
       {tab === 'europe_sustainability' && (
         <div className="space-y-5">
-          <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
-            <div className="xl:col-span-6 almanac-sheet p-5">
-              <div className="pb-2.5 mb-3 rule-firm">
+          <div className="almanac-sheet p-5">
+            <div className="pb-2.5 mb-3 rule-firm flex flex-wrap items-center justify-between gap-2">
+              <div>
                 <h4 className="text-sm font-semibold">EU-27 Organic Agricultural Land Share (Eurostat org_cropar)</h4>
-                <p className="almanac-label text-xs">Latest certified fully converted + in-conversion UAA share (%).</p>
+                <p className="almanac-label text-xs">Latest certified fully converted + in-conversion UAA share (%) — production-side sustainability.</p>
               </div>
-              <div className="h-80 w-full">
-                <ReactECharts option={euOrganicChartOption} style={{ height: '100%', width: '100%' }} notMerge={true} />
-              </div>
+              <span className="text-[11px] font-mono-num text-[var(--color-muted)]">
+                Household vs. Catering Food Waste (env_wasfw) &amp; EHIS Equity consolidated in Section III (Plate III-G Tabs 3–4)
+              </span>
             </div>
-
-            <div className="xl:col-span-6 almanac-sheet p-5">
-              <div className="pb-2.5 mb-3 rule-firm">
-                <h4 className="text-sm font-semibold">Food Waste Across EU-27 Economies (Eurostat env_wasfw)</h4>
-                <p className="almanac-label text-xs">Latest annual household vs. total supply-chain food waste (kg per inhabitant).</p>
-              </div>
-              <div className="h-80 w-full">
-                <ReactECharts option={euWasteChartOption} style={{ height: '100%', width: '100%' }} notMerge={true} />
-              </div>
+            <div className="h-80 w-full">
+              <ReactECharts option={euOrganicChartOption} style={{ height: '100%', width: '100%' }} notMerge={true} />
             </div>
           </div>
 

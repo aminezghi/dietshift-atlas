@@ -2,10 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import ReactECharts from './ThemedEChart';
 import {
   Activity,
-  BarChart3,
   BookOpen,
   Download,
-  Scale,
   ShoppingCart,
   TrendingUp,
 } from 'lucide-react';
@@ -76,48 +74,6 @@ interface WikiLangMatrixRow {
   themes: Record<string, number>;
 }
 
-interface EhisIncomeRow {
-  country_code: string;
-  country_name: string;
-  year: number;
-  total_pct?: number;
-  qu1_pct?: number;
-  qu2_pct?: number;
-  qu3_pct?: number;
-  qu4_pct?: number;
-  qu5_pct?: number;
-  q5_minus_q1_gap_pts?: number;
-}
-
-interface EhisUrbanRow {
-  country_code: string;
-  country_name: string;
-  year: number;
-  total_pct?: number;
-  cities_deg1_pct?: number;
-  towns_deg2_pct?: number;
-  rural_deg3_pct?: number;
-  city_minus_rural_gap_pts?: number;
-}
-
-interface HicpPoint {
-  country_code: string;
-  country_name: string;
-  coicop_code: string;
-  coicop_label: string;
-  month: string;
-  index_2015_100: number;
-}
-
-interface HicpCountrySummary {
-  country_code: string;
-  country_name: string;
-  latest_month: string;
-  latest_indices: Record<string, number>;
-  veg_minus_sugar_pts: number | null;
-  produce_minus_meat_pts: number | null;
-}
-
 interface FaostatBaselineRow {
   country_code: string;
   country_name: string;
@@ -162,12 +118,16 @@ interface BigDataTrendsBundle {
     counts: {
       off_catalog_products: number;
       open_prices_receipts: number;
+      harvested_receipt_micro_rows: number;
       wikimedia_months: number;
       wikimedia_total_pageviews: number;
       eurostat_ehis_income_countries: number;
       eurostat_ehis_urban_countries: number;
-      eurostat_hicp_monthly_points: number;
-      faostat_country_year_rows: number;
+      eurostat_ehis_bmi_countries: number;
+      eurostat_hicp_parquet_rows: number;
+      eurostat_hicp_jurisdictions: number;
+      faostat_global_parquet_rows: number;
+      faostat_global_countries: number;
       openalex_themes: number;
     };
   };
@@ -204,17 +164,9 @@ interface BigDataTrendsBundle {
     seasonality_and_growth: WikiSeasonRow[];
     language_theme_matrix: WikiLangMatrixRow[];
   };
-  eurostat_ehis_income_2019: EhisIncomeRow[];
-  eurostat_ehis_urban_2019: EhisUrbanRow[];
-  eurostat_hicp_monthly: {
-    categories: { code: string; label: string }[];
-    countries: { code: string; name: string }[];
-    months: string[];
-    country_summary: HicpCountrySummary[];
-    series: HicpPoint[];
-  };
   faostat_protein_meat_transition: {
     years_range: [number, number];
+    global_countries_count?: number;
     baselines_1961: FaostatBaselineRow[];
     series: FaostatSeriesRow[];
   };
@@ -237,38 +189,18 @@ const THEME_PALETTE = [
   '#4a5568',
 ];
 
-const HICP_SERIES_COLORS: Record<string, string> = {
-  CP0117: '#2c6e6a', // Fresh Vegetables
-  CP0116: '#163d4a', // Fruit
-  CP0112: '#8a1253', // Meat
-  CP0114: '#4c2e6b', // Milk, Cheese & Eggs
-  CP0115: '#9c5716', // Oils & Fats
-  CP0118: '#7c3f2e', // Sugar & Confectionery
-  CP0122: '#4a5568', // Soft Drinks
-};
-
 export function ConsumerBigDataTrendsPlate({ selectedCountry }: { selectedCountry: string }) {
   const [data, setData] = useState<BigDataTrendsBundle | null>(null);
-  const [tab, setTab] = useState<'retail' | 'wikimedia' | 'ehis_equity' | 'hicp_squeeze' | 'faostat_openalex'>(
-    'retail'
-  );
+  const [tab, setTab] = useState<'retail' | 'wikimedia' | 'faostat_openalex'>('retail');
   const [retailDim, setRetailDim] = useState<'nova_group' | 'nutriscore_grade' | 'ecoscore_grade' | 'sustainability_label'>(
     'nova_group'
   );
   const [discountView, setDiscountView] = useState<'category' | 'label'>('category');
   const [wikiLang, setWikiLang] = useState<string>('ALL');
   const [wikiScale, setWikiScale] = useState<'views' | 'index2019'>('views');
-  const [ehisMode, setEhisMode] = useState<'income' | 'urban'>('income');
-  const [hicpOverride, setHicpOverride] = useState<{ base: string; geo: string } | null>(null);
   const [faostatMode, setFaostatMode] = useState<'protein' | 'meat'>('protein');
   const [faostatOverride, setFaostatOverride] = useState<{ base: string; geo: string } | null>(null);
 
-  const hicpGeo =
-    hicpOverride && hicpOverride.base === selectedCountry
-      ? hicpOverride.geo
-      : ['IT', 'FR', 'DE', 'ES', 'NL', 'SE', 'PL'].includes(selectedCountry)
-        ? selectedCountry
-        : 'EU27_2020';
   const faostatCountry =
     faostatOverride && faostatOverride.base === selectedCountry
       ? faostatOverride.geo
@@ -467,173 +399,7 @@ export function ConsumerBigDataTrendsPlate({ selectedCountry }: { selectedCountr
     };
   }, [data, wikiLang, wikiScale]);
 
-  // Tab 3: Eurostat EHIS Income Quintile (Q5 vs Q1) & Urban-Rural Equity
-  const ehisEquityOption = useMemo(() => {
-    if (!data) return {};
-    if (ehisMode === 'income') {
-      const rows = [...data.eurostat_ehis_income_2019].slice(0, 26);
-      return {
-        backgroundColor: 'transparent',
-        tooltip: {
-          trigger: 'axis',
-          axisPointer: { type: 'shadow' },
-          backgroundColor: '#eaedf2',
-          borderColor: '#2d3643',
-          textStyle: { color: '#111827', fontFamily: 'IBM Plex Mono, monospace', fontSize: 11 },
-        },
-        legend: {
-          top: 2,
-          left: 'center',
-          itemGap: 16,
-          textStyle: { color: '#111827', fontSize: 10, fontFamily: 'IBM Plex Mono, monospace' },
-        },
-        grid: { top: 44, right: 24, bottom: 38, left: 138 },
-        xAxis: {
-          type: 'value',
-          name: 'Daily >=5 Fruit & Veg Portions (%)',
-          nameLocation: 'middle',
-          nameGap: 24,
-          nameTextStyle: { color: '#3d4654', fontSize: 10, fontFamily: 'IBM Plex Mono, monospace' },
-          axisLabel: { color: '#3d4654', fontSize: 10, fontFamily: 'IBM Plex Mono, monospace', formatter: '{value}%' },
-          splitLine: { lineStyle: { color: '#aeb6c4' } },
-        },
-        yAxis: {
-          type: 'category',
-          inverse: true,
-          data: rows.map((r) =>
-            r.country_code === selectedCountry ? `★ ${r.country_name}` : r.country_name
-          ),
-          axisLabel: { color: '#111827', fontSize: 10, fontFamily: 'Newsreader, Georgia, serif' },
-        },
-        series: [
-          {
-            name: 'Q1 Poorest Quintile (%)',
-            type: 'bar',
-            barMaxWidth: 8,
-            itemStyle: { color: '#8a1253' },
-            data: rows.map((r) => r.qu1_pct ?? 0),
-          },
-          {
-            name: 'Q5 Richest Quintile (%)',
-            type: 'bar',
-            barMaxWidth: 8,
-            itemStyle: { color: '#2c6e6a' },
-            data: rows.map((r) => r.qu5_pct ?? 0),
-          },
-        ],
-      };
-    }
-
-    const rows = [...data.eurostat_ehis_urban_2019].slice(0, 26);
-    return {
-      backgroundColor: 'transparent',
-      tooltip: {
-        trigger: 'axis',
-        axisPointer: { type: 'shadow' },
-        backgroundColor: '#eaedf2',
-        borderColor: '#2d3643',
-        textStyle: { color: '#111827', fontFamily: 'IBM Plex Mono, monospace', fontSize: 11 },
-      },
-      legend: {
-        top: 2,
-        left: 'center',
-        itemGap: 16,
-        textStyle: { color: '#111827', fontSize: 10, fontFamily: 'IBM Plex Mono, monospace' },
-      },
-      grid: { top: 44, right: 24, bottom: 38, left: 138 },
-      xAxis: {
-        type: 'value',
-        name: 'Daily >=5 Fruit & Veg Portions (%)',
-        nameLocation: 'middle',
-        nameGap: 24,
-        nameTextStyle: { color: '#3d4654', fontSize: 10, fontFamily: 'IBM Plex Mono, monospace' },
-        axisLabel: { color: '#3d4654', fontSize: 10, fontFamily: 'IBM Plex Mono, monospace', formatter: '{value}%' },
-        splitLine: { lineStyle: { color: '#aeb6c4' } },
-      },
-      yAxis: {
-        type: 'category',
-        inverse: true,
-        data: rows.map((r) =>
-          r.country_code === selectedCountry ? `★ ${r.country_name}` : r.country_name
-        ),
-        axisLabel: { color: '#111827', fontSize: 10, fontFamily: 'Newsreader, Georgia, serif' },
-      },
-      series: [
-        {
-          name: 'Cities (DEG1 %)',
-          type: 'bar',
-          barMaxWidth: 8,
-          itemStyle: { color: '#163d4a' },
-          data: rows.map((r) => r.cities_deg1_pct ?? 0),
-        },
-        {
-          name: 'Rural Areas (DEG3 %)',
-          type: 'bar',
-          barMaxWidth: 8,
-          itemStyle: { color: '#9c5716' },
-          data: rows.map((r) => r.rural_deg3_pct ?? 0),
-        },
-      ],
-    };
-  }, [data, ehisMode, selectedCountry]);
-
-  // Tab 4: Eurostat HICP Monthly Food-Inflation Divergence (2015=100)
-  const hicpChartOption = useMemo(() => {
-    if (!data) return {};
-    const hm = data.eurostat_hicp_monthly;
-    const geoPoints = hm.series.filter((p) => p.country_code === hicpGeo);
-    const months = hm.months;
-    const byCatMonth = new Map<string, number>();
-    for (const p of geoPoints) {
-      byCatMonth.set(`${p.coicop_code}|${p.month}`, p.index_2015_100);
-    }
-
-    return {
-      backgroundColor: 'transparent',
-      tooltip: {
-        trigger: 'axis',
-        backgroundColor: '#eaedf2',
-        borderColor: '#2d3643',
-        textStyle: { color: '#111827', fontFamily: 'IBM Plex Mono, monospace', fontSize: 10 },
-      },
-      legend: {
-        top: 0,
-        left: 'center',
-        itemGap: 12,
-        textStyle: { color: '#111827', fontSize: 10, fontFamily: 'IBM Plex Mono, monospace' },
-      },
-      grid: { top: 60, right: 24, bottom: 52, left: 56 },
-      dataZoom: [
-        { type: 'inside', start: 0, end: 100 },
-        { type: 'slider', height: 16, bottom: 8 },
-      ],
-      xAxis: {
-        type: 'category',
-        data: months,
-        axisLabel: { color: '#3d4654', fontSize: 10, fontFamily: 'IBM Plex Mono, monospace' },
-      },
-      yAxis: {
-        type: 'value',
-        name: 'HICP Index (2015 = 100)',
-        nameTextStyle: { color: '#3d4654', fontSize: 10, fontFamily: 'IBM Plex Mono, monospace' },
-        axisLabel: { color: '#3d4654', fontSize: 10, fontFamily: 'IBM Plex Mono, monospace' },
-        splitLine: { lineStyle: { color: '#aeb6c4' } },
-      },
-      series: hm.categories.map((cat) => ({
-        name: cat.label,
-        type: 'line',
-        showSymbol: false,
-        lineStyle: {
-          width: cat.code === 'CP0117' || cat.code === 'CP0118' ? 2.4 : 1.7,
-          color: HICP_SERIES_COLORS[cat.code] || '#163d4a',
-        },
-        itemStyle: { color: HICP_SERIES_COLORS[cat.code] || '#163d4a' },
-        data: months.map((m) => byCatMonth.get(`${cat.code}|${m}`) ?? null),
-      })),
-    };
-  }, [data, hicpGeo]);
-
-  // Tab 5 Chart A: FAOSTAT Protein & Meat Transition
+  // Tab 3 Chart A: FAOSTAT Protein & Meat Transition
   const faostatChartOption = useMemo(() => {
     if (!data) return {};
     const rows = data.faostat_protein_meat_transition.series
@@ -820,23 +586,14 @@ export function ConsumerBigDataTrendsPlate({ selectedCountry }: { selectedCountr
         r.jan_surge_ratio,
         r.growth_vs_2019_pct,
       ]),
-      ...data.eurostat_ehis_income_2019.map((r) => [
-        'eurostat_ehis_fv3i',
-        'income_quintile_2019',
-        'GE5_portions_Q5_vs_Q1',
-        r.country_code,
-        r.qu5_pct ?? null,
-        r.qu1_pct ?? null,
-        r.q5_minus_q1_gap_pts ?? null,
-      ]),
-      ...data.eurostat_hicp_monthly.country_summary.map((r) => [
-        'eurostat_hicp_midx_2015_100',
-        r.latest_month,
-        'veg_minus_sugar_pts',
-        r.country_code,
-        r.latest_indices.CP0117 ?? null,
-        r.latest_indices.CP0118 ?? null,
-        r.veg_minus_sugar_pts,
+      ...data.faostat_protein_meat_transition.baselines_1961.map((b) => [
+        'faostat_1961_baseline',
+        'protein_meat_baseline',
+        b.country_name,
+        b.country_code,
+        b.plant_protein_1961_g_day,
+        b.animal_protein_1961_g_day,
+        b.total_meat_1961_kg_yr,
       ]),
       ...data.openalex_research_velocity.themes.map((r) => [
         'openalex_research_velocity',
@@ -869,7 +626,6 @@ export function ConsumerBigDataTrendsPlate({ selectedCountry }: { selectedCountr
   }
 
   const nova4Row = data.open_retail_telemetry.supply_vs_demand.nova_group.find((r) => r.key === '4');
-  const hicpActiveSummary = data.eurostat_hicp_monthly.country_summary.find((s) => s.country_code === hicpGeo);
   const faostatBaseline = data.faostat_protein_meat_transition.baselines_1961.find(
     (b) => b.country_code === faostatCountry
   );
@@ -883,13 +639,13 @@ export function ConsumerBigDataTrendsPlate({ selectedCountry }: { selectedCountr
         <div>
           <h3 className="text-lg font-semibold flex items-center gap-2">
             <TrendingUp className="w-4 h-4 text-[var(--color-accent)]" />
-            Plate III-H. Big-Data Consumer Trend Observatory (Supply, Receipts, Attention, Equity, Inflation & Science)
+            Plate III-H. Big-Data Consumer Trend Observatory (Barcodes, Receipts, Attention, Protein Shift & Science)
             <DataNatureBadge nature="Observed" />
           </h3>
           <p className="almanac-label">
-            Maps 5 live open-licensed big-data consumer streams: Open Food Facts ({data.metadata.counts.off_catalog_products.toLocaleString()} SKUs),
+            Maps live big-data consumer streams unique to Section III: Open Food Facts ({data.metadata.counts.off_catalog_products.toLocaleString()} SKUs),
             Open Prices ({data.metadata.counts.open_prices_receipts.toLocaleString()} receipts), Wikimedia ({data.metadata.counts.wikimedia_months}-month
-            multilingual series), Eurostat EHIS + HICP, FAOSTAT protein transition & OpenAlex research velocity.
+            multilingual stream), FAOSTAT protein transitions & OpenAlex research velocity.
           </p>
         </div>
 
@@ -950,12 +706,12 @@ export function ConsumerBigDataTrendsPlate({ selectedCountry }: { selectedCountr
           </div>
         </div>
         <div className="p-2.5 almanac-well">
-          <div className="almanac-label">Eurostat Equity & HICP</div>
+          <div className="almanac-label">Lakehouse Big-Data Rows</div>
           <div className="font-mono-num text-sm font-bold text-[var(--color-ink)]">
-            {data.metadata.counts.eurostat_ehis_income_countries} EU states
+            {((data.metadata.counts.eurostat_hicp_parquet_rows || 0) + (data.metadata.counts.faostat_global_parquet_rows || 0) + (data.metadata.counts.harvested_receipt_micro_rows || 0)).toLocaleString()} rows
           </div>
           <div className="text-[11px] text-[var(--color-muted)]">
-            {data.metadata.counts.eurostat_hicp_monthly_points.toLocaleString()} monthly price points
+            HICP {data.metadata.counts.eurostat_hicp_jurisdictions ?? 44} geos · FAOSTAT {data.metadata.counts.faostat_global_countries ?? 191} nations
           </div>
         </div>
         <div className="p-2.5 almanac-well">
@@ -965,6 +721,12 @@ export function ConsumerBigDataTrendsPlate({ selectedCountry }: { selectedCountr
           </div>
           <div className="text-[11px] text-[var(--color-muted)]">8 diet-transition research queries</div>
         </div>
+      </div>
+
+      {/* Cross-Section Routing Strip */}
+      <div className="almanac-well px-3 py-2 text-[11px] text-[var(--color-muted)]">
+        <strong>Zero-Redundancy Atlas Links:</strong> EHIS Diet &amp; BMI Equity ({data.metadata.counts.eurostat_ehis_bmi_countries ?? 30} states) → <strong>Plate III-G (Tab 3)</strong> ·
+        Global 191-Country FAOSTAT Balance → <strong>Section IV</strong> · Monthly HICP Inflation ({(data.metadata.counts.eurostat_hicp_parquet_rows ?? 67848).toLocaleString()} rows) → <strong>Section IX</strong> · Live {data.metadata.counts.harvested_receipt_micro_rows.toLocaleString()} EU Supermarket Receipts → <strong>Section XII</strong>.
       </div>
 
       {/* Sub-navigation Tabs */}
@@ -991,33 +753,13 @@ export function ConsumerBigDataTrendsPlate({ selectedCountry }: { selectedCountr
         </button>
         <button
           type="button"
-          onClick={() => setTab('ehis_equity')}
-          className={`almanac-btn text-xs inline-flex items-center gap-1.5 ${
-            tab === 'ehis_equity' ? 'bg-[var(--color-ink)] text-[var(--color-paper)]' : ''
-          }`}
-        >
-          <Scale className="w-3.5 h-3.5" />
-          3. Income & Urban-Rural Equity (EHIS)
-        </button>
-        <button
-          type="button"
-          onClick={() => setTab('hicp_squeeze')}
-          className={`almanac-btn text-xs inline-flex items-center gap-1.5 ${
-            tab === 'hicp_squeeze' ? 'bg-[var(--color-ink)] text-[var(--color-paper)]' : ''
-          }`}
-        >
-          <BarChart3 className="w-3.5 h-3.5" />
-          4. 10-Yr Food-Inflation Divergence (HICP)
-        </button>
-        <button
-          type="button"
           onClick={() => setTab('faostat_openalex')}
           className={`almanac-btn text-xs inline-flex items-center gap-1.5 ${
             tab === 'faostat_openalex' ? 'bg-[var(--color-ink)] text-[var(--color-paper)]' : ''
           }`}
         >
           <BookOpen className="w-3.5 h-3.5" />
-          5. 60-Yr Protein Shift & Science Velocity
+          3. 63-Yr Protein Shift (FAOSTAT) & Science Velocity
         </button>
       </div>
 
@@ -1170,186 +912,7 @@ export function ConsumerBigDataTrendsPlate({ selectedCountry }: { selectedCountr
         </div>
       )}
 
-      {/* TAB 3: Eurostat EHIS Income Quintile & Urban-Rural Equity */}
-      {tab === 'ehis_equity' && (
-        <div className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-xs text-[var(--color-muted)]">
-              Eurostat EHIS observed share of adults consuming &gt;=5 portions of fruit and vegetables daily by income
-              quintile (`hlth_ehis_fv3i`) and degree of urbanisation (`hlth_ehis_fv3u`).
-            </p>
-            <select
-              value={ehisMode}
-              onChange={(e) => setEhisMode(e.target.value as 'income' | 'urban')}
-              className="almanac-select"
-              aria-label="Eurostat EHIS equity breakdown"
-            >
-              <option value="income">Income Quintile Gap (Q5 Richest vs Q1 Poorest)</option>
-              <option value="urban">Degree of Urbanisation (Cities vs Rural)</option>
-            </select>
-          </div>
-
-          <ReactECharts option={ehisEquityOption} style={{ height: '500px', width: '100%' }} />
-
-          <div className="overflow-x-auto max-h-64">
-            <table className="almanac-table">
-              <thead>
-                {ehisMode === 'income' ? (
-                  <tr>
-                    <th>Country</th>
-                    <th className="text-right">Total (%)</th>
-                    <th className="text-right">Q1 Poorest (%)</th>
-                    <th className="text-right">Q3 Middle (%)</th>
-                    <th className="text-right">Q5 Richest (%)</th>
-                    <th className="text-right">Q5 - Q1 Equity Gap</th>
-                  </tr>
-                ) : (
-                  <tr>
-                    <th>Country</th>
-                    <th className="text-right">Total (%)</th>
-                    <th className="text-right">Cities DEG1 (%)</th>
-                    <th className="text-right">Towns DEG2 (%)</th>
-                    <th className="text-right">Rural DEG3 (%)</th>
-                    <th className="text-right">City - Rural Gap</th>
-                  </tr>
-                )}
-              </thead>
-              <tbody>
-                {ehisMode === 'income'
-                  ? data.eurostat_ehis_income_2019.map((r) => (
-                      <tr
-                        key={r.country_code}
-                        className={r.country_code === selectedCountry ? 'bg-[var(--color-accent)]/10 font-semibold' : ''}
-                      >
-                        <td>
-                          {r.country_name} ({r.country_code})
-                        </td>
-                        <td className="num text-right">{r.total_pct ?? '—'}</td>
-                        <td className="num text-right">{r.qu1_pct ?? '—'}</td>
-                        <td className="num text-right">{r.qu3_pct ?? '—'}</td>
-                        <td className="num text-right font-semibold">{r.qu5_pct ?? '—'}</td>
-                        <td className="num text-right font-semibold text-[#8a1253]">
-                          {r.q5_minus_q1_gap_pts !== undefined
-                            ? `${r.q5_minus_q1_gap_pts >= 0 ? '+' : ''}${r.q5_minus_q1_gap_pts.toFixed(1)} pp`
-                            : '—'}
-                        </td>
-                      </tr>
-                    ))
-                  : data.eurostat_ehis_urban_2019.map((r) => (
-                      <tr
-                        key={r.country_code}
-                        className={r.country_code === selectedCountry ? 'bg-[var(--color-accent)]/10 font-semibold' : ''}
-                      >
-                        <td>
-                          {r.country_name} ({r.country_code})
-                        </td>
-                        <td className="num text-right">{r.total_pct ?? '—'}</td>
-                        <td className="num text-right font-semibold">{r.cities_deg1_pct ?? '—'}</td>
-                        <td className="num text-right">{r.towns_deg2_pct ?? '—'}</td>
-                        <td className="num text-right">{r.rural_deg3_pct ?? '—'}</td>
-                        <td className="num text-right font-semibold text-[#163d4a]">
-                          {r.city_minus_rural_gap_pts !== undefined
-                            ? `${r.city_minus_rural_gap_pts >= 0 ? '+' : ''}${r.city_minus_rural_gap_pts.toFixed(1)} pp`
-                            : '—'}
-                        </td>
-                      </tr>
-                    ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      )}
-
-      {/* TAB 4: Eurostat 10-Year Monthly Food-Inflation Divergence */}
-      {tab === 'hicp_squeeze' && (
-        <div className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <p className="text-xs text-[var(--color-muted)]">
-                Tracks monthly Harmonised Index of Consumer Prices (`prc_hicp_midx`, 2015=100) for Fresh Vegetables & Fruit
-                against Meat, Dairy, Oils, Sugar/Confectionery & Soft Drinks.
-              </p>
-              {hicpActiveSummary && (
-                <p className="text-xs font-mono-num mt-1 text-[var(--color-ink)]">
-                  Latest ({hicpActiveSummary.latest_month}): Fresh Vegetables minus Confectionery wedge ={' '}
-                  <strong>
-                    {hicpActiveSummary.veg_minus_sugar_pts !== null
-                      ? `${hicpActiveSummary.veg_minus_sugar_pts >= 0 ? '+' : ''}${hicpActiveSummary.veg_minus_sugar_pts.toFixed(2)} pts`
-                      : '—'}
-                  </strong>
-                  {' | '}Produce mean minus Meat ={' '}
-                  <strong>
-                    {hicpActiveSummary.produce_minus_meat_pts !== null
-                      ? `${hicpActiveSummary.produce_minus_meat_pts >= 0 ? '+' : ''}${hicpActiveSummary.produce_minus_meat_pts.toFixed(2)} pts`
-                      : '—'}
-                  </strong>
-                </p>
-              )}
-            </div>
-
-            <select
-              value={hicpGeo}
-              onChange={(e) => setHicpOverride({ base: selectedCountry, geo: e.target.value })}
-              className="almanac-select"
-              aria-label="HICP country"
-            >
-              {data.eurostat_hicp_monthly.countries.map((c) => (
-                <option key={c.code} value={c.code}>
-                  {c.name} ({c.code})
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <ReactECharts option={hicpChartOption} style={{ height: '350px', width: '100%' }} />
-
-          <div className="overflow-x-auto">
-            <table className="almanac-table">
-              <thead>
-                <tr>
-                  <th>Market</th>
-                  <th className="text-right">Latest Month</th>
-                  <th className="text-right">Fresh Veg (CP0117)</th>
-                  <th className="text-right">Fruit (CP0116)</th>
-                  <th className="text-right">Meat (CP0112)</th>
-                  <th className="text-right">Dairy (CP0114)</th>
-                  <th className="text-right">Confectionery (CP0118)</th>
-                  <th className="text-right">Veg - Confectionery Wedge</th>
-                </tr>
-              </thead>
-              <tbody>
-                {data.eurostat_hicp_monthly.country_summary.map((s) => (
-                  <tr
-                    key={s.country_code}
-                    className={s.country_code === hicpGeo ? 'bg-[var(--color-accent)]/10 font-semibold' : ''}
-                  >
-                    <td>
-                      {s.country_name} ({s.country_code})
-                    </td>
-                    <td className="num text-right">{s.latest_month}</td>
-                    <td className="num text-right">{s.latest_indices.CP0117?.toFixed(1) ?? '—'}</td>
-                    <td className="num text-right">{s.latest_indices.CP0116?.toFixed(1) ?? '—'}</td>
-                    <td className="num text-right">{s.latest_indices.CP0112?.toFixed(1) ?? '—'}</td>
-                    <td className="num text-right">{s.latest_indices.CP0114?.toFixed(1) ?? '—'}</td>
-                    <td className="num text-right">{s.latest_indices.CP0118?.toFixed(1) ?? '—'}</td>
-                    <td
-                      className={`num text-right font-semibold ${
-                        (s.veg_minus_sugar_pts ?? 0) > 0 ? 'text-[#8a1253]' : 'text-[#2c6e6a]'
-                      }`}
-                    >
-                      {s.veg_minus_sugar_pts !== null
-                        ? `${s.veg_minus_sugar_pts >= 0 ? '+' : ''}${s.veg_minus_sugar_pts.toFixed(2)} pts`
-                        : '—'}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      )}
-
-      {/* TAB 5: FAOSTAT 60-Year Protein Transition & OpenAlex Research Velocity */}
+      {/* TAB 3: FAOSTAT 63-Year Protein Transition & OpenAlex Research Velocity */}
       {tab === 'faostat_openalex' && (
         <div className="space-y-4">
           <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
