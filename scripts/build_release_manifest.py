@@ -109,6 +109,8 @@ TRACK_A_JSON_META: dict[str, tuple[str, str, str, str]] = {
     "agribalyse_full.json": ("3.1.1", "ADEME / INRAE Agribalyse 3.1.1", "Licence Ouverte / Open Licence v2.0 (Etalab)", "Credit ADEME / INRAE Agribalyse 3.1.1"),
     "classification_mappings.json": ("3.0.0-phase3a", "ADEME Agribalyse × EFSA FoodEx2 × OFF × COICOP 2018", "CC-BY 4.0 / ODbL 1.0", "Credit Agribalyse, EFSA, Eurostat; preserve ODbL 1.0 share-alike"),
     "clinical_biomarker_grounding.json": ("2021-2023", "CDC / NCHS NHANES 2021-2023 (WTDRD1) + derived proxies", "Public Domain (US Government)", "Cite CDC/NCHS NHANES 2021-2023; retain proxy-column disclaimer"),
+    "consumer_behavior_deep_atlas.json": ("1.0.0-scrapling", "MAPA Spain 2025 Channels & Lifecycles, Eurostat EHIS/env_wasfw, ISTAT AVQ, DEFRA LCFS", "MAPA Ley 37/2007 / CC-BY 4.0 / OGL v3.0", "Credit MAPA Spain, Eurostat, ISTAT Italy & UK DEFRA"),
+    "consumer_open_infodemiology.json": ("3.5-trackA", "Wikimedia REST API (6 European editions) & Eurobarometer / NSI Longitudinal Pulse", "CC-BY 4.0 / CC-BY-SA", "Cite Wikimedia REST API & DietShift Atlas longitudinal synthesis"),
     "consumer_pulse_rows.json": ("3.5", "Eurobarometer / BEUC / NSI / Wikimedia Synthesis", "CC-BY 4.0 / CC-BY-SA", "Cite DietShift Atlas synthesis & Wikimedia Pageviews API"),
     "crosswalk_rosetta.json": ("2.0.0", "Eurostat COICOP × EFSA FoodEx2 × ADEME Agribalyse 3.1.1", "CC-BY 4.0", "Credit ADEME, EFSA, Eurostat"),
     "datasets_registry.json": ("1.0.0", "DietShift Atlas Metadata Registry", "MIT", "Metadata catalog only; contains no Track B data rows"),

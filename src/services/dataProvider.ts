@@ -243,3 +243,15 @@ export async function fetchNationalPortalsAtlas<T = unknown>(
 ): Promise<T> {
   return fetchCachedJson<T>('data/national_portals_atlas.json', options);
 }
+
+export async function fetchConsumerOpenInfodemiology<T = unknown>(
+  options?: { forceRetry?: boolean }
+): Promise<T> {
+  return fetchCachedJson<T>('data/consumer_open_infodemiology.json', options);
+}
+
+export async function fetchConsumerBehaviorDeepAtlas<T = unknown>(
+  options?: { forceRetry?: boolean }
+): Promise<T> {
+  return fetchCachedJson<T>('data/consumer_behavior_deep_atlas.json', options);
+}

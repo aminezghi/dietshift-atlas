@@ -47,6 +47,7 @@ const VIEW_DEFINITIONS: Array<[string, string]> = [
   ['mapa_spain_subnational_food', 'parquet_national/mapa_spain_subnational_food.parquet'],
   ['europe_organic_food_waste', 'parquet_national/europe_organic_food_waste.parquet'],
   ['national_portals_catalog', 'parquet_national/national_portals_catalog.parquet'],
+  ['mapa_spain_channels_lifecycle', 'parquet_national/mapa_spain_channels_lifecycle.parquet'],
 ];
 
 const registeredViews = new Set<string>();

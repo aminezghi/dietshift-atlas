@@ -414,5 +414,19 @@ def test_national_portals_scrapling_parquet_invariants():
     assert len(coicop_cp01) >= 6
     assert all(r["value"] > 100000 for r in coicop_cp01)
 
+    open_info_path = DATA_DIR / "consumer_open_infodemiology.json"
+    assert open_info_path.exists(), "consumer_open_infodemiology.json is missing"
+    open_info = json.loads(open_info_path.read_text(encoding="utf-8"))
+    assert len(open_info["wikimedia_language_totals"]) == 6
+    assert len(open_info["longitudinal_pulse"]) == 56
+
+    deep_atlas_path = DATA_DIR / "consumer_behavior_deep_atlas.json"
+    assert deep_atlas_path.exists(), "consumer_behavior_deep_atlas.json is missing"
+    mapa_lc_pq = nat_pq_dir / "mapa_spain_channels_lifecycle.parquet"
+    assert mapa_lc_pq.exists(), "mapa_spain_channels_lifecycle.parquet is missing"
+    assert pq.ParquetFile(mapa_lc_pq).metadata.num_rows == 333
+    deep_atlas = json.loads(deep_atlas_path.read_text(encoding="utf-8"))
+    assert len(deep_atlas["eurostat_ehis_education_2019"]) >= 20
+
 
 

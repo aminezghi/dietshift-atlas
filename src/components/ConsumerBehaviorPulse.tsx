@@ -1,20 +1,25 @@
 import { useEffect, useMemo, useState } from 'react';
 import ReactECharts from './ThemedEChart';
 import { assetUrl } from '../utils/assetPath';
-import { fetchCachedJson, fetchConsumerBehaviorPulse } from '../services/dataProvider';
+import { fetchCachedJson, fetchConsumerBehaviorPulse, fetchConsumerOpenInfodemiology } from '../services/dataProvider';
 import { classifyResourceError, type ResourceDisclosure } from '../utils/resourceAvailability';
 import { EmpiricalSocialMicrodataPlate } from './EmpiricalSocialMicrodataPlate';
+import { ConsumerRealBehaviorPlate } from './ConsumerRealBehaviorPlate';
 import { DataNatureBadge } from './DataNatureBadge';
 import { ResourceDisclosureBanner } from './ResourceDisclosureBanner';
+import { downloadCsvContent, downloadJsonPayload, serializeCsvTable } from '../utils/exportDownload';
 import {
   Activity,
   Award,
   Code2,
+  Download,
   ExternalLink,
   Filter,
   Globe,
   MessageSquare,
+  RotateCcw,
   Search,
+  SlidersHorizontal,
   TrendingUp,
   Users,
 } from 'lucide-react';
@@ -155,6 +160,8 @@ export function ConsumerBehaviorPulse({
   const [giSearch, setGiSearch] = useState<string>('');
   const [giPage, setGiPage] = useState<number>(1);
   const [showScraplingModal, setShowScraplingModal] = useState<boolean>(false);
+  const [simPriceCutPct, setSimPriceCutPct] = useState<number>(0);
+  const [simTrustGainPct, setSimTrustGainPct] = useState<number>(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -176,23 +183,30 @@ export function ConsumerBehaviorPulse({
 
         if (primaryDisclosure.isExcludedTrackB) {
           try {
-            const openProfiles = await fetchCachedJson<CountryBehaviorProfile[]>('data/consumer_pulse_rows.json', {
-              forceRetry,
-            });
-            if (!cancelled) {
+            const [openProfilesRes, openInfodemRes] = await Promise.allSettled([
+              fetchCachedJson<CountryBehaviorProfile[]>('data/consumer_pulse_rows.json', { forceRetry }),
+              fetchConsumerOpenInfodemiology<{
+                generated_at?: string;
+                wikimedia_annual_views?: Record<string, Record<string, number>>;
+                wikimedia_language_totals?: Record<string, Record<string, number>>;
+                longitudinal_pulse?: LongitudinalPulseRow[];
+              }>({ forceRetry }),
+            ]);
+            if (openProfilesRes.status === 'fulfilled' && !cancelled) {
+              const infodem = openInfodemRes.status === 'fulfilled' ? openInfodemRes.value : {};
               setPulseData({
-                generated_at: 'track-a-open-slice',
+                generated_at: infodem.generated_at || 'track-a-open-slice',
                 scrapling_ready: false,
                 off_product_count: 3197,
-                wikimedia_annual_views: {},
-                wikimedia_language_totals: {},
-                country_behavior_profiles: openProfiles,
-                longitudinal_pulse: [],
+                wikimedia_annual_views: infodem.wikimedia_annual_views ?? {},
+                wikimedia_language_totals: infodem.wikimedia_language_totals ?? {},
+                country_behavior_profiles: openProfilesRes.value,
+                longitudinal_pulse: infodem.longitudinal_pulse ?? [],
                 social_discourse_posts: [],
               });
               setPulseDisclosure(primaryDisclosure);
+              return;
             }
-            return;
           } catch {
             // Fall through to showing disclosure if open fallback is also absent
           }
@@ -315,6 +329,85 @@ export function ConsumerBehaviorPulse({
           itemStyle: { color: '#163d4a' },
           lineStyle: { width: 2, color: '#163d4a', type: 'dashed' },
           data: euMeanVals,
+        },
+      ],
+    };
+  }, [activeProfile, pulseData]);
+
+  /* Chart 1B: 5 Behavioral Barriers Decomposition (Active Country vs European Mean) */
+  const barrierChartOption = useMemo(() => {
+    if (!activeProfile || !pulseData) return {};
+    const all = pulseData.country_behavior_profiles;
+    const avg = (fn: (p: CountryBehaviorProfile) => number) =>
+      +(all.reduce((s, x) => s + fn(x), 0) / all.length).toFixed(1);
+
+    const barriers = [
+      'Price\npremium',
+      'Taste &\nculinary habit',
+      'Clean-label /\nNOVA 4 distrust',
+      'Time &\nconvenience',
+      'Social\nnorm inertia',
+    ];
+    const countryVals = [
+      activeProfile.barrier_price_pct,
+      activeProfile.barrier_habit_taste_pct,
+      activeProfile.barrier_clean_label_distrust_pct,
+      activeProfile.barrier_time_convenience_pct,
+      activeProfile.barrier_social_norm_pct,
+    ];
+    const euMeans = [
+      avg((x) => x.barrier_price_pct),
+      avg((x) => x.barrier_habit_taste_pct),
+      avg((x) => x.barrier_clean_label_distrust_pct),
+      avg((x) => x.barrier_time_convenience_pct),
+      avg((x) => x.barrier_social_norm_pct),
+    ];
+
+    return {
+      backgroundColor: 'transparent',
+      tooltip: {
+        trigger: 'axis',
+        backgroundColor: '#eaedf2',
+        borderColor: '#2d3643',
+        textStyle: { color: '#111827', fontFamily: 'IBM Plex Mono, monospace', fontSize: 11 },
+      },
+      legend: {
+        top: 0,
+        left: 'center',
+        itemGap: 14,
+        textStyle: { color: '#111827', fontFamily: 'IBM Plex Mono, monospace', fontSize: 10 },
+      },
+      grid: { top: 44, right: 20, bottom: 48, left: 135 },
+      xAxis: {
+        type: 'value',
+        max: 100,
+        name: 'Share of consumers citing barrier (%)',
+        nameLocation: 'middle',
+        nameGap: 26,
+        nameTextStyle: { color: '#3d4654', fontFamily: 'IBM Plex Mono, monospace', fontSize: 10 },
+        axisLabel: { color: '#3d4654', fontFamily: 'IBM Plex Mono, monospace', fontSize: 10, formatter: '{value}%' },
+        splitLine: { lineStyle: { color: '#aeb6c4' } },
+      },
+      yAxis: {
+        type: 'category',
+        inverse: true,
+        data: barriers.map((b) => b.replace('\n', ' ')),
+        axisLabel: { color: '#111827', fontFamily: 'Newsreader, Georgia, serif', fontSize: 11 },
+      },
+      series: [
+        {
+          name: `[${activeProfile.country_code}] ${activeProfile.country_name}`,
+          type: 'bar',
+          barMaxWidth: 12,
+          itemStyle: { color: '#8a1253' },
+          data: countryVals,
+        },
+        {
+          name: '8-Country Mean',
+          type: 'bar',
+          barMaxWidth: 12,
+          itemStyle: { color: '#163d4a' },
+          data: euMeans,
         },
       ],
     };
@@ -588,6 +681,65 @@ export function ConsumerBehaviorPulse({
     activeProfile.stage2_stated_sustainability_intent_pct - activeProfile.stage5_efsa_Guideline_adherence_pct
   ).toFixed(1);
 
+  // Elasticity-guided illustrative intervention simulation on the intention-to-plate cascade
+  const priceReliefEffect = +(simPriceCutPct * Math.abs(activeProfile.price_elasticity_healthy) * 0.45).toFixed(1);
+  const trustReliefEffect = +(simTrustGainPct * (activeProfile.barrier_clean_label_distrust_pct / 100) * 0.4).toFixed(1);
+  const simStage3 = +Math.min(
+    activeProfile.stage2_stated_sustainability_intent_pct,
+    activeProfile.stage3_affordability_surviving_pct + priceReliefEffect
+  ).toFixed(1);
+  const simStage4 = +Math.min(
+    simStage3,
+    activeProfile.stage4_retail_basket_purchase_pct + priceReliefEffect * 0.72 + trustReliefEffect
+  ).toFixed(1);
+  const simStage5 = +Math.min(
+    simStage4,
+    activeProfile.stage5_efsa_Guideline_adherence_pct + priceReliefEffect * 0.48 + trustReliefEffect * 0.65
+  ).toFixed(1);
+
+  const handleExportSection3Csv = () => {
+    const csv = serializeCsvTable(
+      [
+        'Country_Code',
+        'Country_Name',
+        'NSI_Source',
+        'Stage1_Curiosity_Pct',
+        'Stage2_Stated_Intent_Pct',
+        'Stage3_Survives_Price_Pct',
+        'Stage4_Retail_Basket_Pct',
+        'Stage5_EFSA_Adherence_Pct',
+        'Barrier_Price_Pct',
+        'Barrier_Habit_Taste_Pct',
+        'Barrier_Clean_Label_Distrust_Pct',
+        'Barrier_Time_Convenience_Pct',
+        'Barrier_Social_Norm_Pct',
+        'Elasticity_Healthy',
+        'Elasticity_Plant_Meat',
+        'Search_To_Retail_Corr_r',
+      ],
+      pulseData.country_behavior_profiles.map((r) => [
+        r.country_code,
+        r.country_name,
+        r.nsi_source,
+        r.stage1_digital_curiosity_pct,
+        r.stage2_stated_sustainability_intent_pct,
+        r.stage3_affordability_surviving_pct,
+        r.stage4_retail_basket_purchase_pct,
+        r.stage5_efsa_Guideline_adherence_pct,
+        r.barrier_price_pct,
+        r.barrier_habit_taste_pct,
+        r.barrier_clean_label_distrust_pct,
+        r.barrier_time_convenience_pct,
+        r.barrier_social_norm_pct,
+        r.price_elasticity_healthy,
+        r.price_elasticity_plant_meat,
+        r.search_to_purchase_corr_r,
+      ]),
+      ['# DietShift Atlas — Section III 8-Country Consumer Behavior Cascade & Barriers']
+    );
+    downloadCsvContent(csv, 'dietshift_section3_consumer_cascade.csv');
+  };
+
   return (
     <div className="space-y-5">
       {pulseDisclosure && (
@@ -641,6 +793,23 @@ export function ConsumerBehaviorPulse({
                 ))}
               </select>
             </div>
+
+            <button
+              type="button"
+              onClick={handleExportSection3Csv}
+              className="almanac-btn text-[11px] flex items-center gap-1"
+            >
+              <Download className="w-3.5 h-3.5" />
+              Export CSV
+            </button>
+            <button
+              type="button"
+              onClick={() => downloadJsonPayload(pulseData.country_behavior_profiles, 'dietshift_section3_consumer_cascade.json')}
+              className="almanac-btn text-[11px] flex items-center gap-1"
+            >
+              <Download className="w-3.5 h-3.5" />
+              JSON
+            </button>
 
             <button
               onClick={() => setShowScraplingModal(!showScraplingModal)}
@@ -795,6 +964,113 @@ x_feed  = Fetcher.get('https://news.google.com/rss/search?q=site:x.com+("ultra-p
                 Annual longitudinal attention trajectories are bundled inside the Track B composite pulse archive and omitted in this Track A release; 8-country behavioral cascade metrics above remain active.
               </div>
             )}
+          </div>
+        </div>
+      </div>
+
+      {/* Row 1B: 5-Barrier Decomposition & Behavioral Lever Simulator */}
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
+        <div className="xl:col-span-7 almanac-sheet p-5">
+          <div className="pb-2.5 mb-3 rule-firm">
+            <h3 className="text-base font-semibold flex flex-wrap items-center gap-2">
+              <Filter className="w-4 h-4 text-[var(--color-accent)]" />
+              Plate III-A2. Consumer Friction Decomposition ([{activeProfile.country_code}] {activeProfile.country_name})
+              <DataNatureBadge nature="Estimated" label="Eurobarometer / BEUC" />
+            </h3>
+            <p className="almanac-label">
+              Identifies which structural friction dominates between stated sustainable-diet intent and actual plate adherence.
+            </p>
+          </div>
+          <div className="h-64 w-full">
+            <ReactECharts option={barrierChartOption} style={{ height: '100%', width: '100%' }} notMerge={true} />
+          </div>
+        </div>
+
+        <div className="xl:col-span-5 almanac-sheet p-5 flex flex-col justify-between space-y-3">
+          <div className="pb-2.5 rule-firm">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-base font-semibold flex items-center gap-1.5">
+                <SlidersHorizontal className="w-4 h-4 text-[var(--color-accent)]" />
+                Behavioral Intervention Simulator
+                <DataNatureBadge nature="Simulated" />
+              </h3>
+              <button
+                type="button"
+                onClick={() => {
+                  setSimPriceCutPct(0);
+                  setSimTrustGainPct(0);
+                }}
+                className="almanac-btn text-[11px] flex items-center gap-1"
+              >
+                <RotateCcw className="w-3 h-3" />
+                Reset
+              </button>
+            </div>
+            <p className="almanac-label mt-0.5">
+              Elasticity-calibrated what-if projection using {activeProfile.country_code} healthy own-price elasticity (ε={activeProfile.price_elasticity_healthy}) and clean-label distrust ({activeProfile.barrier_clean_label_distrust_pct}%).
+            </p>
+          </div>
+
+          <div className="space-y-3 text-xs">
+            <label className="block space-y-1">
+              <div className="flex justify-between font-mono-num">
+                <span>Healthy Food Price Wedge Reduction (VAT / Voucher)</span>
+                <span className="font-bold text-[var(--color-accent)]">−{simPriceCutPct}%</span>
+              </div>
+              <input
+                type="range"
+                min={0}
+                max={30}
+                value={simPriceCutPct}
+                onChange={(e) => setSimPriceCutPct(Number(e.target.value))}
+                className="w-full accent-[#8a1253]"
+              />
+            </label>
+
+            <label className="block space-y-1">
+              <div className="flex justify-between font-mono-num">
+                <span>Clean-Label / Terroir Trust Gain (NOVA &amp; GI Reformulation)</span>
+                <span className="font-bold text-[#0d9488]">+{simTrustGainPct}%</span>
+              </div>
+              <input
+                type="range"
+                min={0}
+                max={30}
+                value={simTrustGainPct}
+                onChange={(e) => setSimTrustGainPct(Number(e.target.value))}
+                className="w-full accent-[#0d9488]"
+              />
+            </label>
+          </div>
+
+          <div className="grid grid-cols-3 gap-2 pt-2 border-t border-[var(--color-rule)] text-center">
+            <div className="almanac-well p-2">
+              <div className="almanac-label text-[10px]">Stage 3 Price Survival</div>
+              <div className="text-sm font-mono-num font-bold text-[var(--color-ink)]">
+                {simStage3}%
+              </div>
+              <div className="text-[10px] font-mono-num text-[#0d9488]">
+                +{(simStage3 - activeProfile.stage3_affordability_surviving_pct).toFixed(1)} pts
+              </div>
+            </div>
+            <div className="almanac-well p-2">
+              <div className="almanac-label text-[10px]">Stage 4 Retail Basket</div>
+              <div className="text-sm font-mono-num font-bold text-[var(--color-ink)]">
+                {simStage4}%
+              </div>
+              <div className="text-[10px] font-mono-num text-[#0d9488]">
+                +{(simStage4 - activeProfile.stage4_retail_basket_purchase_pct).toFixed(1)} pts
+              </div>
+            </div>
+            <div className="almanac-well p-2">
+              <div className="almanac-label text-[10px]">Stage 5 EFSA Plate</div>
+              <div className="text-sm font-mono-num font-bold text-[var(--color-accent)]">
+                {simStage5}%
+              </div>
+              <div className="text-[10px] font-mono-num text-[#0d9488]">
+                +{(simStage5 - activeProfile.stage5_efsa_Guideline_adherence_pct).toFixed(1)} pts
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -1239,6 +1515,9 @@ x_feed  = Fetcher.get('https://news.google.com/rss/search?q=site:x.com+("ultra-p
           </div>
         </div>
       )}
+
+      {/* Plate III-G: Open-Government Empirical Consumer Behavior (MAPA Channels & Lifecycles, Eurostat EHIS, ISTAT, DEFRA) */}
+      <ConsumerRealBehaviorPlate selectedCountry={activeCountry} />
 
       {/* Plate III-F: Independent Track A/B Empirical Microdata & Cohort Grounding (MTUS, NHANES, GCNF, ESS) */}
       <EmpiricalSocialMicrodataPlate selectedCountry={activeCountry} />

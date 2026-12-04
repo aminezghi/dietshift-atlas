@@ -1,13 +1,13 @@
 {
   "release_version": "1.0.0",
   "schema_version": "1.0.0",
-  "generated_at_utc": "2026-12-04T10:34:42.179637+00:00",
+  "generated_at_utc": "2026-12-04T10:53:27.401495+00:00",
   "summary": {
-    "track_a_open_data_files": 42,
-    "track_a_parquet_tables": 20,
-    "software_and_docs_files": 159,
+    "track_a_open_data_files": 45,
+    "track_a_parquet_tables": 21,
+    "software_and_docs_files": 161,
     "track_b_excluded_files": 14,
-    "track_a_total_bytes": 14040226
+    "track_a_total_bytes": 14287259
   },
   "track_a_data_assets": {
     "public/data/parquet/agribalyse_31.parquet": {
@@ -146,6 +146,14 @@
       "source": "MAPA Spain, ISTAT Italy, BMEL Germany, Jordbruksverket SE, DEFRA UK, ANSES FR, CBS NL, Eurostat",
       "governance_status": "VERIFIED \u2014 ATTRIBUTION REQUIRED"
     },
+    "public/data/parquet_national/mapa_spain_channels_lifecycle.parquet": {
+      "sha256": "8844e885b54ce9397d1876891868fb61395d0c342a4582f43a52fffc57d1c8fd",
+      "size_bytes": 8653,
+      "dataset_version": "1.0.0-scrapling",
+      "license": "Open Government / CC-BY 4.0 / OGL v3.0 / Etalab 2.0 / dl-de-by-2-0",
+      "source": "MAPA Spain, ISTAT Italy, BMEL Germany, Jordbruksverket SE, DEFRA UK, ANSES FR, CBS NL, Eurostat",
+      "governance_status": "VERIFIED \u2014 ATTRIBUTION REQUIRED"
+    },
     "public/data/parquet_national/mapa_spain_subnational_food.parquet": {
       "sha256": "8504a87f578709f2c1356e8246936f4930157a143c5e0e3878bdd2c5a4912e35",
       "size_bytes": 12259,
@@ -193,6 +201,22 @@
       "license": "Public Domain (US Government)",
       "source": "CDC / NCHS NHANES 2021-2023 (WTDRD1) + derived proxies",
       "governance_status": "VERIFIED \u2014 REDISTRIBUTION PERMITTED"
+    },
+    "public/data/consumer_behavior_deep_atlas.json": {
+      "sha256": "be099521d7ae358fb0e96bf1ea0fa2971cd3766fc0fae91473293074152c0b9d",
+      "size_bytes": 223250,
+      "dataset_version": "1.0.0-scrapling",
+      "license": "MAPA Ley 37/2007 / CC-BY 4.0 / OGL v3.0",
+      "source": "MAPA Spain 2025 Channels & Lifecycles, Eurostat EHIS/env_wasfw, ISTAT AVQ, DEFRA LCFS",
+      "governance_status": "VERIFIED \u2014 ATTRIBUTION REQUIRED"
+    },
+    "public/data/consumer_open_infodemiology.json": {
+      "sha256": "6281307fc3f1b27fac3957720d77cbe96782c723aba0a01f8c4fd9e7498a7e25",
+      "size_bytes": 15130,
+      "dataset_version": "3.5-trackA",
+      "license": "CC-BY 4.0 / CC-BY-SA",
+      "source": "Wikimedia REST API (6 European editions) & Eurobarometer / NSI Longitudinal Pulse",
+      "governance_status": "VERIFIED \u2014 ATTRIBUTION REQUIRED"
     },
     "public/data/consumer_pulse_rows.json": {
       "sha256": "4eec175890a6f40186af96c40e42d8a5353b9261f0f7827610b843e65b5731e2",
@@ -667,8 +691,14 @@
       "classification": "Software Source & Docs"
     },
     "src/components/ConsumerBehaviorPulse.tsx": {
-      "sha256": "f8b679478e4613e0f0e89d190121ad0a7dbffbe6b3b756f0413c495ec8d1faf8",
-      "size_bytes": 54461,
+      "sha256": "ccaf3d99dd8166a83ebd32ee9ba6fd28e809394e683525909dd357326429fa9a",
+      "size_bytes": 66529,
+      "license": "MIT",
+      "classification": "Software Source & Docs"
+    },
+    "src/components/ConsumerRealBehaviorPlate.tsx": {
+      "sha256": "7d525ca2aefe4206082042d408ad201f7111514104f202aaa687165377b79bde",
+      "size_bytes": 28749,
       "license": "MIT",
       "classification": "Software Source & Docs"
     },
@@ -805,14 +835,14 @@
       "classification": "Software Source & Docs"
     },
     "src/services/dataProvider.ts": {
-      "sha256": "8de23f8a1cd49dc63b3768d323ff8b4e5e8a007246a29e2fe3058ac4067cdd02",
-      "size_bytes": 8423,
+      "sha256": "cd0914e542cd1cc13586223710cbf4a47deca4af9a4d18ebd46172a5d3f00692",
+      "size_bytes": 8828,
       "license": "MIT",
       "classification": "Software Source & Docs"
     },
     "src/services/duckdbEngine.ts": {
-      "sha256": "84f4f037b5e424f1282c2a7dd9d128f278843c4636422ae83f07b44d12aa7e15",
-      "size_bytes": 4960,
+      "sha256": "cca1e3e79a49f45cb33a18f4e37e2c4b426b6aa88ca82101fa3ec7626d2b1393",
+      "size_bytes": 5055,
       "license": "MIT",
       "classification": "Software Source & Docs"
     },
@@ -906,6 +936,12 @@
       "license": "MIT",
       "classification": "Software Source & Docs"
     },
+    "scripts/build_consumer_behavior_enrichment.py": {
+      "sha256": "7263087bd38603ee3cab7c3930f9951c0c4098260cb679e80b8066d5fbd86ca3",
+      "size_bytes": 15734,
+      "license": "MIT",
+      "classification": "Software Source & Docs"
+    },
     "scripts/build_consumer_pulse_and_scale_off.py": {
       "sha256": "803b965e3f30241feb9be782831410137340a5d0ce63eb32064409293bb90f42",
       "size_bytes": 28013,
@@ -985,8 +1021,8 @@
       "classification": "Software Source & Docs"
     },
     "scripts/build_release_manifest.py": {
-      "sha256": "e1d37338035098dc21592bb233408ccf8375f2c1e60be53d84c902e96d710b52",
-      "size_bytes": 26060,
+      "sha256": "3058781a550fde6122eb29c101a63bc8c9105693ae4730ded5f5860fd78a7f3a",
+      "size_bytes": 26542,
       "license": "MIT",
       "classification": "Software Source & Docs"
     },
@@ -1087,8 +1123,8 @@
       "classification": "Software Source & Docs"
     },
     "tests/test_empirical_pipeline.py": {
-      "sha256": "7142e727ca77529b8f2d3ca300a64806952e1d4d2ee4cef64a78267984b2136b",
-      "size_bytes": 20168,
+      "sha256": "f9d30ea83f6d0789c573cf59bd75e95c8bcb81e37fc15a451a5154359051532a",
+      "size_bytes": 21011,
       "license": "MIT",
       "classification": "Software Source & Docs"
     },
