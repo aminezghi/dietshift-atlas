@@ -5,6 +5,7 @@ import { fetchCachedJson, fetchConsumerBehaviorPulse, fetchConsumerOpenInfodemio
 import { classifyResourceError, type ResourceDisclosure } from '../utils/resourceAvailability';
 import { EmpiricalSocialMicrodataPlate } from './EmpiricalSocialMicrodataPlate';
 import { ConsumerRealBehaviorPlate } from './ConsumerRealBehaviorPlate';
+import { ConsumerBigDataTrendsPlate } from './ConsumerBigDataTrendsPlate';
 import { DataNatureBadge } from './DataNatureBadge';
 import { ResourceDisclosureBanner } from './ResourceDisclosureBanner';
 import { downloadCsvContent, downloadJsonPayload, serializeCsvTable } from '../utils/exportDownload';
@@ -1518,6 +1519,9 @@ x_feed  = Fetcher.get('https://news.google.com/rss/search?q=site:x.com+("ultra-p
 
       {/* Plate III-G: Open-Government Empirical Consumer Behavior (MAPA Channels & Lifecycles, Eurostat EHIS, ISTAT, DEFRA) */}
       <ConsumerRealBehaviorPlate selectedCountry={activeCountry} />
+
+      {/* Plate III-H: Live Multi-Source Big-Data Consumer Diet Trends (OFF/Open Prices, Wikimedia, Eurostat EHIS/HICP, FAOSTAT, OpenAlex) */}
+      <ConsumerBigDataTrendsPlate selectedCountry={activeCountry} />
 
       {/* Plate III-F: Independent Track A/B Empirical Microdata & Cohort Grounding (MTUS, NHANES, GCNF, ESS) */}
       <EmpiricalSocialMicrodataPlate selectedCountry={activeCountry} />

@@ -255,3 +255,9 @@ export async function fetchConsumerBehaviorDeepAtlas<T = unknown>(
 ): Promise<T> {
   return fetchCachedJson<T>('data/consumer_behavior_deep_atlas.json', options);
 }
+
+export async function fetchConsumerBigDataTrends<T = unknown>(
+  options?: { forceRetry?: boolean }
+): Promise<T> {
+  return fetchCachedJson<T>('data/consumer_big_data_trends.json', options);
+}

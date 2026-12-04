@@ -19,6 +19,9 @@
 | `public/data/parquet/statistical_price_forecasts.parquet` | `4.0.0-leakfree` | CC-BY 4.0 (Eurostat) / OGL v3 (ONS) | Eurostat prc_hicp_aind & ONS MM23 (Damped ETS / Holt ETS / Ridge / Drift) (CC-BY 4.0 (Eurostat) / OGL v3 (ONS)) |
 | `public/data/parquet_statutory/gi_municipality_index.parquet` | `1.0.0-statutory` | EU Open Data / Etalab 2.0 / ISTAT CC-BY 4.0 | Credit EU eAmbrosia, INAO, ISTAT, MAPA & INE statutory registers |
 | `public/data/parquet_statutory/gi_statutory_products.parquet` | `1.0.0-statutory` | EU Open Data / Etalab 2.0 / ISTAT CC-BY 4.0 | Credit EU eAmbrosia, INAO, ISTAT, MAPA & INE statutory registers |
+| `public/data/parquet_national/consumer_hicp_food_divergence.parquet` | `1.0.0-scrapling` | Open Government / CC-BY 4.0 / OGL v3.0 / Etalab 2.0 / dl-de-by-2-0 | Credit MAPA, ISTAT, BMEL, Jordbruksverket, DEFRA, ANSES, CBS, and Eurostat |
+| `public/data/parquet_national/consumer_open_retail_telemetry.parquet` | `1.0.0-scrapling` | Open Government / CC-BY 4.0 / OGL v3.0 / Etalab 2.0 / dl-de-by-2-0 | Credit MAPA, ISTAT, BMEL, Jordbruksverket, DEFRA, ANSES, CBS, and Eurostat |
+| `public/data/parquet_national/consumer_wikimedia_monthly_trends.parquet` | `1.0.0-scrapling` | Open Government / CC-BY 4.0 / OGL v3.0 / Etalab 2.0 / dl-de-by-2-0 | Credit MAPA, ISTAT, BMEL, Jordbruksverket, DEFRA, ANSES, CBS, and Eurostat |
 | `public/data/parquet_national/europe_organic_food_waste.parquet` | `1.0.0-scrapling` | Open Government / CC-BY 4.0 / OGL v3.0 / Etalab 2.0 / dl-de-by-2-0 | Credit MAPA, ISTAT, BMEL, Jordbruksverket, DEFRA, ANSES, CBS, and Eurostat |
 | `public/data/parquet_national/istat_italy_diet_quality.parquet` | `1.0.0-scrapling` | Open Government / CC-BY 4.0 / OGL v3.0 / Etalab 2.0 / dl-de-by-2-0 | Credit MAPA, ISTAT, BMEL, Jordbruksverket, DEFRA, ANSES, CBS, and Eurostat |
 | `public/data/parquet_national/mapa_spain_channels_lifecycle.parquet` | `1.0.0-scrapling` | Open Government / CC-BY 4.0 / OGL v3.0 / Etalab 2.0 / dl-de-by-2-0 | Credit MAPA, ISTAT, BMEL, Jordbruksverket, DEFRA, ANSES, CBS, and Eurostat |
@@ -29,6 +32,7 @@
 | `public/data/classification_mappings.json` | `3.0.0-phase3a` | CC-BY 4.0 / ODbL 1.0 | Credit Agribalyse, EFSA, Eurostat; preserve ODbL 1.0 share-alike |
 | `public/data/clinical_biomarker_grounding.json` | `2021-2023` | Public Domain (US Government) | Cite CDC/NCHS NHANES 2021-2023; retain proxy-column disclaimer |
 | `public/data/consumer_behavior_deep_atlas.json` | `1.0.0-scrapling` | MAPA Ley 37/2007 / CC-BY 4.0 / OGL v3.0 | Credit MAPA Spain, Eurostat, ISTAT Italy & UK DEFRA |
+| `public/data/consumer_big_data_trends.json` | `1.0.0-bigdata` | ODbL 1.0 / CC-BY-SA 4.0 / CC-BY 4.0 / CC0 1.0 | Credit Open Food Facts & Open Prices (ODbL 1.0), Wikimedia (CC-BY-SA 4.0), Eurostat & OWID/FAOSTAT (CC-BY 4.0), and OpenAlex (CC0 1.0) |
 | `public/data/consumer_open_infodemiology.json` | `3.5-trackA` | CC-BY 4.0 / CC-BY-SA | Cite Wikimedia REST API & DietShift Atlas longitudinal synthesis |
 | `public/data/consumer_pulse_rows.json` | `3.5` | CC-BY 4.0 / CC-BY-SA | Cite DietShift Atlas synthesis & Wikimedia Pageviews API |
 | `public/data/crosswalk_rosetta.json` | `2.0.0` | CC-BY 4.0 | Credit ADEME, EFSA, Eurostat |

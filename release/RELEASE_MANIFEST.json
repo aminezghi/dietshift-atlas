@@ -3,18 +3,18 @@
   "release_candidate_version": "1.0.0",
   "analytical_baseline_tag": "v5.2.0-phase5c",
   "documentation_baseline_tag": "v6.0.0-phase6a",
-  "git_head_short": "5ef4866",
-  "generated_at_utc": "2026-12-04T10:54:10.085258+00:00",
+  "git_head_short": "83ddb02",
+  "generated_at_utc": "2026-12-04T11:12:22.715842+00:00",
   "regeneration_command": "python scripts/build_release_manifest.py",
   "staging_command": "python scripts/build_release_manifest.py --stage-track-a",
   "summary_counts": {
-    "software_source_and_docs_files": 161,
-    "track_a_open_data_files": 45,
-    "track_a_parquet_tables": 21,
+    "software_source_and_docs_files": 163,
+    "track_a_open_data_files": 49,
+    "track_a_parquet_tables": 24,
     "track_b_excluded_data_files": 14,
     "track_b_excluded_parquet_tables": 6,
     "excluded_unapproved_manuscript_files": 23,
-    "track_a_total_bytes": 14287259,
+    "track_a_total_bytes": 15772130,
     "track_b_excluded_total_bytes": 13773342
   },
   "software_source_and_docs": [
@@ -550,8 +550,18 @@
     },
     {
       "relative_path": "src/components/ConsumerBehaviorPulse.tsx",
-      "size_bytes": 66529,
-      "sha256": "ccaf3d99dd8166a83ebd32ee9ba6fd28e809394e683525909dd357326429fa9a",
+      "size_bytes": 66817,
+      "sha256": "3b6b909d4a95d5ce8e3e198d78936b4afe3876bd0c7f1556fb41604d9b0fe6db",
+      "version": "1.0.0",
+      "source": "DietShift Atlas repository",
+      "license": "MIT",
+      "attribution": "Amine Zouaghi (DietShift Atlas Contributors)",
+      "classification": "Software Source & Docs"
+    },
+    {
+      "relative_path": "src/components/ConsumerBigDataTrendsPlate.tsx",
+      "size_bytes": 56592,
+      "sha256": "1be39e02ccc29971f9a2ffdc7a2f8afa2045a8f83ade8d49a14ad4e0867d9b8e",
       "version": "1.0.0",
       "source": "DietShift Atlas repository",
       "license": "MIT",
@@ -790,8 +800,8 @@
     },
     {
       "relative_path": "src/services/dataProvider.ts",
-      "size_bytes": 8828,
-      "sha256": "cd0914e542cd1cc13586223710cbf4a47deca4af9a4d18ebd46172a5d3f00692",
+      "size_bytes": 9023,
+      "sha256": "8ccb97a50f5f4d7ab6b8d4cacc90dae012c74528634229597f11fae4e6f85965",
       "version": "1.0.0",
       "source": "DietShift Atlas repository",
       "license": "MIT",
@@ -800,8 +810,8 @@
     },
     {
       "relative_path": "src/services/duckdbEngine.ts",
-      "size_bytes": 5055,
-      "sha256": "cca1e3e79a49f45cb33a18f4e37e2c4b426b6aa88ca82101fa3ec7626d2b1393",
+      "size_bytes": 5350,
+      "sha256": "9e40ba1af9fc206cbf184fdbf3d7091b34ee79e1aace52d09c889bc5f10025d2",
       "version": "1.0.0",
       "source": "DietShift Atlas repository",
       "license": "MIT",
@@ -970,6 +980,16 @@
       "classification": "Software Source & Docs"
     },
     {
+      "relative_path": "scripts/build_consumer_big_data_trends.py",
+      "size_bytes": 44178,
+      "sha256": "155d13f994a18230e41915fc493ffd0a035a92c58f21269fb4573fc4a37ebb88",
+      "version": "1.0.0",
+      "source": "DietShift Atlas repository",
+      "license": "MIT",
+      "attribution": "Amine Zouaghi (DietShift Atlas Contributors)",
+      "classification": "Software Source & Docs"
+    },
+    {
       "relative_path": "scripts/build_consumer_pulse_and_scale_off.py",
       "size_bytes": 28013,
       "sha256": "803b965e3f30241feb9be782831410137340a5d0ce63eb32064409293bb90f42",
@@ -1101,8 +1121,8 @@
     },
     {
       "relative_path": "scripts/build_release_manifest.py",
-      "size_bytes": 26542,
-      "sha256": "3058781a550fde6122eb29c101a63bc8c9105693ae4730ded5f5860fd78a7f3a",
+      "size_bytes": 26888,
+      "sha256": "7c6837eafb602feff091fb97c34e4f9d9128194032e4158d8f52fc33ada6371c",
       "version": "1.0.0",
       "source": "DietShift Atlas repository",
       "license": "MIT",
@@ -1271,8 +1291,8 @@
     },
     {
       "relative_path": "tests/test_empirical_pipeline.py",
-      "size_bytes": 21011,
-      "sha256": "f9d30ea83f6d0789c573cf59bd75e95c8bcb81e37fc15a451a5154359051532a",
+      "size_bytes": 22501,
+      "sha256": "cf7d51ef6caf43bf32336fb84f2070153c4d07eec397b00404a5c4865899eb2d",
       "version": "1.0.0",
       "source": "DietShift Atlas repository",
       "license": "MIT",
@@ -1812,6 +1832,42 @@
       "governance_status": "VERIFIED \u2014 ATTRIBUTION REQUIRED"
     },
     {
+      "relative_path": "public/data/parquet_national/consumer_hicp_food_divergence.parquet",
+      "distribution_path": "public/data/parquet_national/consumer_hicp_food_divergence.parquet",
+      "size_bytes": 23732,
+      "sha256": "aee5f0f28e6c0a3d323446ec0a8899d8a4713e50e177b44e6cd16bde2d8107f2",
+      "dataset_version": "1.0.0-scrapling",
+      "source": "MAPA Spain, ISTAT Italy, BMEL Germany, Jordbruksverket SE, DEFRA UK, ANSES FR, CBS NL, Eurostat",
+      "license": "Open Government / CC-BY 4.0 / OGL v3.0 / Etalab 2.0 / dl-de-by-2-0",
+      "attribution": "Credit MAPA, ISTAT, BMEL, Jordbruksverket, DEFRA, ANSES, CBS, and Eurostat",
+      "track": "Track A",
+      "governance_status": "VERIFIED \u2014 ATTRIBUTION REQUIRED"
+    },
+    {
+      "relative_path": "public/data/parquet_national/consumer_open_retail_telemetry.parquet",
+      "distribution_path": "public/data/parquet_national/consumer_open_retail_telemetry.parquet",
+      "size_bytes": 5861,
+      "sha256": "fc819ab98f1404be9d3502491f870caf80fe55897f08a6ab5248357874aeaf38",
+      "dataset_version": "1.0.0-scrapling",
+      "source": "MAPA Spain, ISTAT Italy, BMEL Germany, Jordbruksverket SE, DEFRA UK, ANSES FR, CBS NL, Eurostat",
+      "license": "Open Government / CC-BY 4.0 / OGL v3.0 / Etalab 2.0 / dl-de-by-2-0",
+      "attribution": "Credit MAPA, ISTAT, BMEL, Jordbruksverket, DEFRA, ANSES, CBS, and Eurostat",
+      "track": "Track A",
+      "governance_status": "VERIFIED \u2014 ATTRIBUTION REQUIRED"
+    },
+    {
+      "relative_path": "public/data/parquet_national/consumer_wikimedia_monthly_trends.parquet",
+      "distribution_path": "public/data/parquet_national/consumer_wikimedia_monthly_trends.parquet",
+      "size_bytes": 23294,
+      "sha256": "8a9199b744e344dd2a686a79fac4a093870659123dd35e2b3054316c72aee2b9",
+      "dataset_version": "1.0.0-scrapling",
+      "source": "MAPA Spain, ISTAT Italy, BMEL Germany, Jordbruksverket SE, DEFRA UK, ANSES FR, CBS NL, Eurostat",
+      "license": "Open Government / CC-BY 4.0 / OGL v3.0 / Etalab 2.0 / dl-de-by-2-0",
+      "attribution": "Credit MAPA, ISTAT, BMEL, Jordbruksverket, DEFRA, ANSES, CBS, and Eurostat",
+      "track": "Track A",
+      "governance_status": "VERIFIED \u2014 ATTRIBUTION REQUIRED"
+    },
+    {
       "relative_path": "public/data/parquet_national/europe_organic_food_waste.parquet",
       "distribution_path": "public/data/parquet_national/europe_organic_food_waste.parquet",
       "size_bytes": 9139,
@@ -1928,6 +1984,18 @@
       "source": "MAPA Spain 2025 Channels & Lifecycles, Eurostat EHIS/env_wasfw, ISTAT AVQ, DEFRA LCFS",
       "license": "MAPA Ley 37/2007 / CC-BY 4.0 / OGL v3.0",
       "attribution": "Credit MAPA Spain, Eurostat, ISTAT Italy & UK DEFRA",
+      "track": "Track A",
+      "governance_status": "VERIFIED \u2014 ATTRIBUTION REQUIRED"
+    },
+    {
+      "relative_path": "public/data/consumer_big_data_trends.json",
+      "distribution_path": "public/data/consumer_big_data_trends.json",
+      "size_bytes": 1431984,
+      "sha256": "d2c66558faabb61a7c9cbda0d31214a1aa30b9cfaf2ed93b27839eb6473eb84d",
+      "dataset_version": "1.0.0-bigdata",
+      "source": "Open Food Facts & Open Prices, Wikimedia REST API, Eurostat EHIS & HICP, FAOSTAT via OWID, OpenAlex",
+      "license": "ODbL 1.0 / CC-BY-SA 4.0 / CC-BY 4.0 / CC0 1.0",
+      "attribution": "Credit Open Food Facts & Open Prices (ODbL 1.0), Wikimedia (CC-BY-SA 4.0), Eurostat & OWID/FAOSTAT (CC-BY 4.0), and OpenAlex (CC0 1.0)",
       "track": "Track A",
       "governance_status": "VERIFIED \u2014 ATTRIBUTION REQUIRED"
     },

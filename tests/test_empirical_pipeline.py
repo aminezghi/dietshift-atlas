@@ -429,4 +429,40 @@ def test_national_portals_scrapling_parquet_invariants():
     assert len(deep_atlas["eurostat_ehis_education_2019"]) >= 20
 
 
+def test_consumer_big_data_trends_invariants():
+    trends_path = DATA_DIR / "consumer_big_data_trends.json"
+    nat_pq_dir = DATA_DIR / "parquet_national"
+    assert trends_path.exists(), "consumer_big_data_trends.json is missing"
+
+    trends = json.loads(trends_path.read_text(encoding="utf-8"))
+    stats = trends["open_retail_telemetry"]["stats"]
+    assert stats["product_count"] >= 4_000_000
+    assert stats["price_count"] >= 300_000
+
+    wm = trends["wikimedia_monthly_trends"]
+    assert len(wm["monthly_series"]) >= 80
+    assert len(wm["themes"]) >= 6
+
+    assert len(trends["eurostat_ehis_income_2019"]) >= 20
+    assert len(trends["eurostat_ehis_urban_2019"]) >= 20
+
+    hicp = trends["eurostat_hicp_monthly"]
+    assert len(hicp["series"]) >= 500
+    assert len(hicp["countries"]) >= 6
+
+    assert len(trends["faostat_protein_meat_transition"]["series"]) >= 200
+
+    oa_themes = trends["openalex_research_velocity"]["themes"]
+    assert len(oa_themes) == 8
+    assert all(t["works_2024"] > 0 and t["works_2025"] > 0 for t in oa_themes)
+
+    pq_counts = trends["metadata"]["parquet_row_counts"]
+    for pq_stem, expected_rows in pq_counts.items():
+        pq_path = nat_pq_dir / f"{pq_stem}.parquet"
+        assert pq_path.exists(), f"{pq_stem}.parquet is missing"
+        actual_rows = pq.ParquetFile(pq_path).metadata.num_rows
+        assert actual_rows > 0
+        assert actual_rows == expected_rows, f"Row count mismatch for {pq_stem}: {actual_rows} != {expected_rows}"
+
+
 

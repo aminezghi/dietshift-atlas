@@ -48,6 +48,9 @@ const VIEW_DEFINITIONS: Array<[string, string]> = [
   ['europe_organic_food_waste', 'parquet_national/europe_organic_food_waste.parquet'],
   ['national_portals_catalog', 'parquet_national/national_portals_catalog.parquet'],
   ['mapa_spain_channels_lifecycle', 'parquet_national/mapa_spain_channels_lifecycle.parquet'],
+  ['consumer_open_retail_telemetry', 'parquet_national/consumer_open_retail_telemetry.parquet'],
+  ['consumer_wikimedia_monthly_trends', 'parquet_national/consumer_wikimedia_monthly_trends.parquet'],
+  ['consumer_hicp_food_divergence', 'parquet_national/consumer_hicp_food_divergence.parquet'],
 ];
 
 const registeredViews = new Set<string>();
